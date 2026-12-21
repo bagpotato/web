@@ -95,7 +95,7 @@ const sample = (d) => {
   return out;
 };
 
-export default function ArtBrain({ className = "" }) {
+export default function ArtBrain({ className = "", still = false }) {
   const ref = useCanvasLoop((ctx) => {
     const outline = toPath(OUTLINE, true);
     const folds = FOLDS.map((d) => toPath(d));
@@ -224,7 +224,7 @@ export default function ArtBrain({ className = "" }) {
       ctx.restore();
       ctx.globalAlpha = 1;
     };
-  });
+  }, still);
 
   return <canvas ref={ref} className={`block h-full w-full ${className}`} aria-hidden="true" />;
 }

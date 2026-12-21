@@ -1,11 +1,29 @@
-import { Sun, Moon } from 'lucide-react';
+import { Moon, Pause, Play, Sun } from 'lucide-react';
+import { useMotion } from '../hooks/useMotion.jsx';
+import useCurrentSection from '../hooks/useCurrentSection.js';
 
-export default function Nav({ dark, toggle }) {
+const LINKS = [['Projects', 'projects'], ['About', 'about'], ['Contact', 'contact']];
+const IDS = LINKS.map(([, id]) => id);
+
+export default function Nav({ dark, toggleTheme }) {
+  const { paused, toggle } = useMotion();
+  const current = useCurrentSection(IDS);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/50 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-6 md:px-10">
-        <a href="#inicio" className="inline-flex min-h-11 items-center font-medium tracking-tight">Juan David Morales</a>
-        <button onClick={toggle} className="grid h-11 w-11 place-items-center rounded-full border border-line transition-colors hover:bg-fg hover:text-bg" aria-label={dark ? 'Light theme' : 'Dark theme'}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+    <header className="nav">
+      <div className="wrap flex min-h-16 items-center gap-1">
+        <a href="#top" className="wide mr-auto hidden min-h-11 items-center text-lg font-bold sm:inline-flex">bagpotato</a>
+        <nav aria-label="Sections" className="-ml-2 mr-auto sm:ml-0 sm:mr-3">
+          <ul className="flex">
+            {LINKS.map(([label, id]) => <li key={id}><a href={`#${id}`} aria-current={current === id ? 'true' : undefined} className="nav-link">{label}</a></li>)}
+          </ul>
+        </nav>
+        <button type="button" onClick={toggle} className="icon-button" aria-label={paused ? 'Play animations' : 'Pause animations'} title={paused ? 'Play animations' : 'Pause animations'}>
+          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+        </button>
+        <button type="button" onClick={toggleTheme} className="icon-button" aria-label={dark ? 'Switch to day' : 'Switch to night'} title={dark ? 'Switch to day' : 'Switch to night'}>
+          {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+        </button>
       </div>
     </header>
   );

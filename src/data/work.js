@@ -4,34 +4,37 @@ import ArtMail from '../components/art/ArtMail.jsx';
 import ArtRack from '../components/art/ArtRack.jsx';
 import ArtBrain from '../components/art/ArtBrain.jsx';
 import ArtGame from '../components/art/ArtGame.jsx';
-import ArtAscii from '../components/art/ArtAscii.jsx';
+import asciiVideo from '../assets/work/ascii-chill.mp4';
+import asciiStill from '../assets/work/ascii-chill.webp';
+import dotfilesStill from '../assets/work/dotfiles.webp';
+import { FEATURED } from './featured.js';
 
-export const WORK = [
+// Everything else. `group` is the heading each one sits under in the list.
+export const MORE = [
   {
     slug: 'secnet-auditor',
+    group: 'Servers and systems',
     repo: 'SecNet-Auditor',
     title: 'SecNet-Auditor',
-    text: 'Modular suite for network auditing, hardening and defensive monitoring on Ubuntu and Debian servers.',
-    tags: ['Python', 'Flask', 'Security'],
+    text: 'Audits an Ubuntu or Debian server and shows what needs fixing.',
     Art: ArtNet,
-    wide: true,
-    summary: 'A local dashboard that audits an Ubuntu or Debian server and shows what needs fixing. It started as an SMX course project and is read-only on purpose: it suggests fixes but never touches the firewall, users or permissions.',
+    summary: 'A local dashboard that audits an Ubuntu or Debian server and shows what needs fixing. It started as an SMX course project. Out of the box it only reads and suggests; set an admin password and it can also apply a short list of guided fixes.',
     points: [
       'Checks Netplan configuration, DNS resolution and the state of each network interface.',
       'Flags an inactive UFW firewall, non-root accounts with UID 0 and file permissions looser than expected.',
       'Reads auth.log to spot SSH brute force per IP, and marks any IP that also logged in successfully.',
-      'Exposes each module through a JSON API and listens on localhost only.'
+      'Shows a preview of every guided fix, makes a backup first and lets you undo it.'
     ],
     stack: ['Python', 'Flask', 'Bootstrap 5', 'UFW', 'Netplan']
   },
   {
     slug: 'map-of-catalonia',
+    group: 'Web',
     repo: 'mapa-interactivo-cataluna',
     title: 'Interactive map of Catalonia',
-    text: 'An interactive atlas of 98 places across Catalonia, Mallorca and Menorca.',
-    tags: ['TypeScript', 'Next.js', 'Leaflet'],
+    text: '98 places across Catalonia, Mallorca and Menorca on one map.',
     Art: ArtWeb,
-    demo: 'https://coneix-cat.netlify.app/',
+    demo: { href: 'https://coneix-cat.netlify.app/', label: 'Open the map' },
     summary: 'An atlas for exploring Catalonia, Mallorca and Menorca. It puts 98 places on one map you can filter, search and open.',
     points: [
       'Filters by region and by type: city, medieval, coast, nature, heritage or viewpoint.',
@@ -42,10 +45,10 @@ export const WORK = [
   },
   {
     slug: 'notion-gmail',
+    group: 'Automation',
     repo: 'Notion-Gmail',
     title: 'Notion-Gmail',
-    text: 'Self-hosted automation that syncs Gmail emails with Notion tasks, including attachments and direct links.',
-    tags: ['JavaScript', 'Notion', 'Gmail'],
+    text: 'Turns an email to yourself into a Notion task, attachments included.',
     Art: ArtMail,
     summary: 'Send yourself an email in a simple format and it becomes a Notion task, with its date, priority and status already filled in.',
     points: [
@@ -58,12 +61,11 @@ export const WORK = [
   },
   {
     slug: 'local-ai-agent',
+    group: 'AI',
     repo: 'IA-local',
     title: 'Local AI agent',
-    text: 'Private, local AI agent built on Ollama, with web search, sandboxed code, memory, vision, voice and subagents.',
-    tags: ['Python', 'Ollama', 'FastAPI'],
+    text: 'A private assistant on Ollama with web search, memory, vision and voice.',
     Art: ArtRack,
-    wide: true,
     summary: 'A private AI agent that runs on your own machine. Ollama serves the models, and a FastAPI layer with an OpenAI-compatible API adds the tools around them.',
     points: [
       'Runs Python in a throwaway Docker container with no network access.',
@@ -76,10 +78,10 @@ export const WORK = [
   },
   {
     slug: 'brain-agent',
+    group: 'AI',
     repo: 'Brain-agent',
     title: 'Brain-agent',
-    text: 'Local AI agent that generates notes and saves them to an Obsidian vault using Ollama.',
-    tags: ['Python', 'Ollama', 'Obsidian'],
+    text: 'Give it a topic and it writes a note in your Obsidian vault.',
     Art: ArtBrain,
     canvas: true,
     summary: 'Give it a topic and it writes a structured note straight into an Obsidian vault. It runs on Ollama, so there is no cloud, no API key and no cost.',
@@ -93,10 +95,10 @@ export const WORK = [
   },
   {
     slug: 'games-in-terminal',
+    group: 'Terminal',
     repo: 'Games-in-terminal',
     title: 'Games-in-terminal',
-    text: 'Classic terminal games in a single file, with a menu and no dependencies.',
-    tags: ['Python'],
+    text: 'Eight classic games in a single Python file.',
     Art: ArtGame,
     canvas: true,
     summary: 'Eight games and a relaxing clock in one Python file: Snake, Wordle, Tetris, a roguelike, Game of Life, Hangman, Minesweeper and Pong. Pick one from the menu and play in your terminal.',
@@ -110,12 +112,11 @@ export const WORK = [
   },
   {
     slug: 'ascii-chill',
+    group: 'Terminal',
     repo: 'ascii-chill',
-    title: 'ascii · chill',
-    text: 'Calm ASCII animations to leave running in your terminal, generated in real time with NumPy.',
-    tags: ['Python', 'NumPy'],
-    Art: ArtAscii,
-    canvas: true,
+    title: 'ascii-chill',
+    text: 'Calm ASCII scenes to leave running in a terminal.',
+    media: { type: 'video', src: asciiVideo, still: asciiStill, width: 744, height: 450, alt: 'A black hole with a spinning ring of light, drawn with coloured ASCII characters.' },
     summary: 'Five calm scenes drawn with colored ASCII characters: a black hole, Van Gogh’s Starry Night, a campfire, a cup of coffee and a sleeping cat. Each one draws itself in a few seconds and then loops.',
     points: [
       'Computes every frame as NumPy arrays, then maps brightness to characters and 24-bit color.',
@@ -124,5 +125,54 @@ export const WORK = [
       'Adapts to the terminal size and lets you set the frame rate with --fps.'
     ],
     stack: ['Python', 'NumPy', 'ANSI truecolor']
+  },
+  {
+    slug: 'dotfiles',
+    group: 'Servers and systems',
+    repo: 'dotfiles',
+    title: 'dotfiles',
+    text: 'My NixOS desktop, described in code.',
+    media: { type: 'image', src: dotfilesStill, width: 1600, height: 900, alt: 'A Hyprland desktop with a system monitor on the left and terminal windows on the right, in pink on dark grey.' },
+    summary: 'The configuration of my own Linux machine: NixOS with Hyprland and Home Manager. One command rebuilds the whole system.',
+    points: [
+      'Splits the system into modules: boot, graphics, network, desktop, apps and Ollama.',
+      'Manages the terminal, the prompt and the theme with Home Manager.',
+      'Pins every input with a flake, so a rebuild gives the same result.'
+    ],
+    stack: ['NixOS', 'Hyprland', 'Home Manager']
+  },
+  {
+    slug: 'folder-cleaner',
+    group: 'Automation',
+    repo: 'Folder-Cleaner',
+    title: 'Folder-Cleaner',
+    text: 'Sorts a messy Downloads folder into subfolders by type.',
+    summary: 'A small Python script that files everything in a folder under Documents, Images, Videos, Code and so on. Run it once, or leave it watching for new files.',
+    points: [
+      'Never overwrites a file: a repeated name gets a number.',
+      'Skips locked files and writes them to a log instead of stopping.',
+      'Lets you change the categories in a config file.',
+      'Uses only the Python standard library, on Windows, Linux and macOS.'
+    ],
+    stack: ['Python']
+  },
+  {
+    slug: 'claude-skills',
+    group: 'AI',
+    repo: 'Claude-skills',
+    title: 'Claude-skills',
+    text: 'Two skills for Claude Code: writing scripts and protecting a site from scraping.',
+    summary: 'Two skills for Claude Code, each packaged as a plugin.',
+    points: [
+      'Scripting asks what you need before it writes a Bash, Python or JavaScript script.',
+      'Antiscrap hardens a site you own against scraping and checks every file for secrets before a deploy.'
+    ],
+    stack: ['Markdown']
   }
 ];
+
+const ORDER = ['Servers and systems', 'AI', 'Terminal', 'Automation', 'Web'];
+export const GROUPS = ORDER.map((name) => ({ name, items: MORE.filter((p) => p.group === name) }));
+
+// Every project with a detail page, in the order the home page shows them.
+export const WORK = [...FEATURED, ...GROUPS.flatMap((g) => g.items)];

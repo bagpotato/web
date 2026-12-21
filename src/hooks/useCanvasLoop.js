@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import { watchRendering } from "./watchRendering.js";
 
-export function useCanvasLoop(init) {
+export function useCanvasLoop(init, still = false) {
   const ref = useRef(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = still;
     const draw = init(ctx);
     let w = 0, h = 0, raf = 0, running = false, frame = 0, color = "#ededed";
     const t0 = performance.now();
@@ -39,7 +39,7 @@ export function useCanvasLoop(init) {
       cancelAnimationFrame(raf);
     };
 
-    const still = () => {
+    const drawOnce = () => {
       color = getComputedStyle(canvas).color;
       draw(4000, w, h, color);
     };
@@ -47,12 +47,12 @@ export function useCanvasLoop(init) {
     resize();
     const ro = new ResizeObserver(() => {
       resize();
-      if (reduce) still();
+      if (reduce) drawOnce();
     });
     ro.observe(canvas);
     const unwatch = watchRendering(canvas, (rendered) => (rendered ? start() : stop()));
 
-    if (reduce) still();
+    if (reduce) drawOnce();
     else start();
 
     return () => {

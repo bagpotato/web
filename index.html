@@ -3,29 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#efefef" />
-    <title>Juan David Morales Mendoza | Infrastructure and Systems</title>
-    <meta name="description" content="Portfolio of Juan David Morales: network audits, local AI agents, automations and terminal games. SMX student at ITB, Barcelona." />
+    <meta name="color-scheme" content="light dark" />
+    <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")??"light dark"}catch{}</script>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#8cc0ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070c26" />
+    <title>Juan David Morales | Software that runs on your own machine</title>
+    <meta name="description" content="Portfolio of Juan David Morales: Starlight, a browser with a grid instead of tabs, LogLens, Orbe, Milu and more. SMX student at ITB, Barcelona." />
     <link rel="canonical" href="https://bagpotato.nx.kg/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bagpotato.nx.kg/" />
     <meta property="og:title" content="Juan David Morales" />
-    <meta property="og:description" content="Software that stays on your own machine: network audits, local AI agents, terminal games." />
+    <meta property="og:description" content="I build software that runs on your own machine: a browser without tabs, a log viewer, an app launcher and a cat that lives on the taskbar." />
     <meta property="og:image" content="https://bagpotato.nx.kg/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Juan David Morales, with a white four-pointed star on black." />
+    <meta property="og:image:alt" content="Juan David Morales’s home page, with a pixel cat sitting on the Starlight browser window." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Juan David Morales Mendoza","url":"https://bagpotato.nx.kg/","sameAs":["https://github.com/bagpotato","https://www.linkedin.com/in/juan-david-morales-mendoza/"]}</script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet" />
-    <script>try{var d=document.documentElement,t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");if(!location.hash&&!sessionStorage.getItem("intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro");sessionStorage.setItem("intro","1")}}catch(e){}</script>
   </head>
-  <body class="antialiased">
+  <body>
     <div id="root"></div>
-    <noscript>This site needs JavaScript to display.</noscript>
+    <noscript>This site needs JavaScript to display. The projects are also at <a href="https://github.com/bagpotato">github.com/bagpotato</a>.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

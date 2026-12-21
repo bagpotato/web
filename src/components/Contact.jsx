@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { LINKS } from '../data/links.js';
-import Birds from './Birds.jsx';
-import Magnetic from './Magnetic.jsx';
+import Stars from './Stars.jsx';
 
 const HILL = 'M0 180V120C200 90 340 140 560 118S900 70 1100 108S1340 120 1440 96V180Z';
 // x, tree top, base, half width. Bases sit just inside the hill.
@@ -15,53 +12,34 @@ const pine = ([x, top, base, w]) => {
   return `M${x} ${top}${side(1)}${left}`;
 };
 
-const FOOT_LINK = 'inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline';
+const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 export default function Contact() {
-  const ground = useRef(null);
-  const end = useRef(null);
-  const [flying, setFlying] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      setFlying(true);
-    }, { threshold: 1 });
-    io.observe(end.current);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <footer id="contact" className="scroll-mt-16 border-t border-line pt-28 md:pt-40">
-      <div className="px-6 md:px-10">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="text-[clamp(2.8rem,9vw,8rem)] font-medium leading-[0.95] tracking-[-0.04em]">Let’s talk</h2>
-          <p className="mt-6 max-w-md text-mute">Got a project or an idea? Write to me.</p>
-          <Magnetic href={`mailto:${LINKS.mail}`} className="mt-10 items-center gap-3 rounded-full bg-fg px-6 py-4 text-base text-bg md:px-8 md:py-5 md:text-lg">
-            {LINKS.mail}
-            <ArrowUpRight size={20} />
-          </Magnetic>
-        </div>
+    <footer id="contact" className="-scroll-mt-24 pt-36 md:-scroll-mt-40 md:pt-52">
+      <div className="wrap relative">
+        <Stars />
+        <h2 className="section-title wide">Write to me</h2>
+        <p className="lead mt-5">About one of these projects, or one of yours.</p>
+        <a href={`mailto:${LINKS.mail}`} className="mail wide">{LINKS.mail}</a>
       </div>
 
-      <div ref={ground} className="mt-16 md:mt-24">
-        <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMax slice" className="-mb-px block w-full text-ground" style={{ height: 'clamp(110px, 14vw, 200px)' }} aria-hidden="true">
+      <div className="relative mt-28 md:mt-32">
+        {/* Where the cat curls up to sleep: the flat stretch of the hill between two groups of pines. */}
+        <div className="hill-bed" data-perch="sleep" />
+        <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMax slice" className="hill" aria-hidden="true">
           <path fill="currentColor" d={`${HILL}${PINES.map(pine).join('')}`} />
         </svg>
-        <div className="bg-ground px-6 pb-6 pt-2 text-sm text-onground md:px-10">
-          <div ref={end} className="mx-auto flex max-w-[1400px] flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div className="bg-ground pb-6 pt-2 text-on-ground">
+          <div className="wrap flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
             <p>© 2026 Juan David Morales Mendoza</p>
             <ul className="flex gap-6">
-              <li><a href={LINKS.github} target="_blank" rel="noopener noreferrer" className={FOOT_LINK}>GitHub</a></li>
-              <li><a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" className={FOOT_LINK}>LinkedIn</a></li>
+              <li><a href={LINKS.github} {...external} className="link">GitHub</a></li>
+              <li><a href={LINKS.linkedin} {...external} className="link">LinkedIn</a></li>
             </ul>
           </div>
         </div>
       </div>
-
-      {flying && <Birds origin={ground} onDone={() => setFlying(false)} />}
     </footer>
   );
 }

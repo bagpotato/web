@@ -8,7 +8,7 @@ const DIRS = [
   { x: 0, y: -1 },
 ];
 
-export default function ArtGame({ className = "" }) {
+export default function ArtGame({ className = "", still = false }) {
   const ref = useCanvasLoop((ctx) => {
     let cols = 0, rows = 0, snake = [], dir = DIRS[0], food = { x: 0, y: 0 }, score = 0, lastStep = 0;
 
@@ -131,7 +131,7 @@ export default function ArtGame({ className = "" }) {
       cell(food.x, food.y, "*", Math.floor(t / 250) % 2 ? 1 : 0.5);
       ctx.globalAlpha = 1;
     };
-  });
+  }, still);
 
   return <canvas ref={ref} className={`block h-full w-full ${className}`} aria-hidden="true" />;
 }

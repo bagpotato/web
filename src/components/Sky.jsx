@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 // Each band is the slice of page progress over which one sky layer fades in.
-const BANDS = [[0, 0.3], [0.3, 0.62], [0.62, 0.95]];
+const BANDS = [[0.1, 0.4], [0.4, 0.7], [0.7, 1]];
 
 export default function Sky() {
   const layers = useRef([]);

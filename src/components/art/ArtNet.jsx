@@ -15,7 +15,7 @@ export default function ArtNet() {
       <path className="flow" d={ROUTES.join(' ')} />
       {ROUTES.map((d, i) => (
         <circle key={d} r="3" fill="currentColor" stroke="none">
-          <animateMotion dur="2.4s" begin={`${i * 0.5}s`} repeatCount="indefinite" path={d} />
+          <animateMotion dur="2.4s" begin={`${i * -0.5}s`} repeatCount="indefinite" path={d} />
         </circle>
       ))}
       {NODES.map((x, i) => (

@@ -1,146 +1,173 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
+@theme inline {
+  --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ground: var(--ground);
+  --color-on-ground: var(--on-ground);
+}
+
+/* Day and night. index.html stores the visitor's choice in the color-scheme meta tag. */
 :root {
-  --bg: 239 239 239; --fg: 10 10 10; --mute: 60 60 66; --line: 170 176 190; --card: 230 230 230; --ground: 38 28 52; --onground: 236 230 238;
-  --sky-1: linear-gradient(180deg, #b5d6f5, #e6f0fb);
-  --sky-2: linear-gradient(180deg, #a3c2ec, #dfe6f2 55%, #f7e4c9);
-  --sky-3: radial-gradient(70% 45% at 50% 100%, rgba(255, 214, 140, .75), transparent), linear-gradient(180deg, #9db6e4, #e9c3c6 55%, #f6b98d);
+  color-scheme: light dark;
+  --ink: light-dark(#101c3f, #eef1ff);
+  --soft: light-dark(#2a3762, #cad1f4);
+  --line: light-dark(rgb(16 28 63 / .22), rgb(223 229 255 / .24));
+  --pane: light-dark(#f4f9ff, #121a44);
+  --shade: light-dark(rgb(24 44 96 / .38), rgb(0 0 0 / .6));
+  --ground: light-dark(#1d2c4d, #050819);
+  --on-ground: #dfe5ff;
+  --sun: #ffdc4a; /* the colour of Milu's eyes */
+  --on-sun: #101c3f;
+  --quick: 150ms ease-out;
 }
-.dark {
-  --bg: 10 10 10; --fg: 237 237 237; --mute: 190 192 204; --line: 66 68 92; --card: 18 18 18; --ground: 8 8 20; --onground: 214 212 224;
-  --sky-1: linear-gradient(180deg, #05081a, #10163a);
-  --sky-2: linear-gradient(180deg, #0d1236, #2c2160 55%, #4a2a66);
-  --sky-3: radial-gradient(70% 40% at 50% 100%, rgba(255, 150, 100, .4), transparent), linear-gradient(180deg, #141a4a, #3d2a6b 45%, #6b3358 78%, #8e4552);
+:root:has(> head > meta[name='color-scheme'][content='dark']) { color-scheme: dark; }
+:root:has(> head > meta[name='color-scheme'][content='light']) { color-scheme: light; }
+
+/* For what light-dark() cannot do: swap pictures and pick the cat's coat. */
+:root { --day: block; --night: none; --coat: 0; }
+@media (prefers-color-scheme: dark) { :root { --day: none; --night: block; --coat: 1; } }
+:root:has(> head > meta[name='color-scheme'][content='light']) { --day: block; --night: none; --coat: 0; }
+:root:has(> head > meta[name='color-scheme'][content='dark']) { --day: none; --night: block; --coat: 1; }
+.only-day { display: var(--day) !important; }
+.only-night { display: var(--night) !important; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; background: light-dark(#8cc0ef, #070c26); }
+  body { position: relative; color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; font-size-adjust: from-font; line-height: 1.55; overflow-x: clip; }
+  h1, h2 { text-wrap: balance; }
+  p, dd { text-wrap: pretty; }
+  button { cursor: pointer; }
+  a, button { touch-action: manipulation; }
+  main:focus { outline: none; }
+  ::selection { background: var(--sun); color: var(--on-sun); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 }
 
-.sky { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100lvh; pointer-events: none; }
-.sky-layer { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
-.sky-1 { background: var(--sky-1); }
-.sky-2 { background: var(--sky-2); }
-.sky-3 { background: var(--sky-3); }
+@layer components {
+  .wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 48rem) { .wrap { padding-inline: 2.5rem; } }
 
-html { scroll-behavior: smooth; }
-body { font-family: 'Geist', system-ui, sans-serif; background: rgb(var(--bg)); color: rgb(var(--fg)); line-height: 1.6; transition: background-color .3s, color .3s; }
-::selection { background: rgb(var(--fg)); color: rgb(var(--bg)); }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  /* Type: one family. Headings use its wide cut, text its normal one. */
+  .wide { font-stretch: 118%; letter-spacing: -.025em; }
+  .hero-title { max-width: 22ch; font-size: clamp(2.125rem, 1.1rem + 4vw, 4.75rem); font-weight: 750; line-height: 1.04; }
+  @media (max-width: 22.49rem) { .hero-title { text-wrap: wrap; } }
+  .section-title { font-size: clamp(2.125rem, 1.4rem + 3vw, 4rem); font-weight: 750; line-height: 1.05; }
+  .project-title { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 3rem); font-weight: 750; line-height: 1.08; }
+  .lead { max-width: 38rem; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.5; text-wrap: pretty; }
 
-.rise { opacity: 0; animation: fadeup .9s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(var(--i, 0) * 90ms + 100ms); }
-.intro .rise { animation-play-state: paused; }
+  .link { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-decoration-thickness: 2px; text-underline-offset: .3em; transition: text-decoration-color var(--quick), translate var(--quick); }
+  .link:hover { text-decoration-color: currentColor; }
+  .link:active { translate: 0 1px; }
+  .button { display: inline-flex; min-height: 3rem; align-items: center; border-radius: .75rem; background: var(--sun); padding: .5rem 1.25rem; color: var(--on-sun); font-weight: 700; transition: background-color var(--quick), scale var(--quick); }
+  .button:hover { background: #ffe882; }
+  .button:active { scale: .97; }
+  .skip { position: fixed; z-index: 40; top: .5rem; left: 1.25rem; }
+  .skip:not(:focus) { translate: 0 -5rem; }
+  .icon-button { display: grid; flex: none; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: .75rem; transition: background-color var(--quick), scale var(--quick); }
+  .icon-button:hover { background: var(--line); }
+  .icon-button:active { scale: .92; }
+
+  .nav { position: fixed; inset: 0 0 auto; z-index: 30; }
+  .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: light-dark(rgb(232 243 255 / .78), rgb(9 13 42 / .72)); backdrop-filter: blur(18px) saturate(1.2); }
+  /* Over the open sky the bar has no background; it fades in once there is something to scroll under it. */
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .nav::before { animation: nav-in linear both; animation-timeline: scroll(root); animation-range: 0px 96px; }
+  }
+  .nav-link { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: .5rem; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .4em; transition: text-decoration-color var(--quick); }
+  .nav-link:hover { text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); }
+  .nav-link[aria-current] { text-decoration-color: currentColor; }
+  @media (max-width: 22.49rem) { .nav-link { padding-inline: .375rem; font-size: 1rem; } }
+  @media (min-width: 40rem) { .nav-link { padding-inline: .75rem; } }
+
+  .window { overflow: clip; border-radius: 1.25rem; background: var(--pane); box-shadow: 0 0 0 1px var(--line), 0 2rem 4rem -1.75rem var(--shade); }
+  .window > * { display: block; width: 100%; height: auto; }
+  /* On a phone the whole Starlight window would be too small to read, so show its top left part. */
+  @media (max-width: 47.99rem) { .window-hero > img { aspect-ratio: 5 / 4; object-fit: cover; object-position: left top; } }
+
+  .feature, .feature-wide { display: grid; gap: 2rem; }
+  .feature-text { display: grid; gap: 1rem; }
+  @media (min-width: 60rem) {
+    .feature { align-items: center; gap: 4rem; }
+    .feature-left { grid-template-columns: 7fr 5fr; }
+    .feature-right { grid-template-columns: 5fr 7fr; }
+    .feature-right > .window { order: 1; }
+    .feature-wide > .feature-text { grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+    .feature-wide > .feature-text > :not(h2) { grid-column: 2; }
+    .feature-wide > .feature-text > h2 + p { grid-row: 1; }
+  }
+
+  .shelf { position: relative; display: grid; border-top: 2px solid var(--line); padding-block: 1.25rem; }
+  .shelf-perch { position: absolute; top: -2px; left: 0; display: none; width: 22%; }
+  .shelf-name { padding-block: .5rem; color: var(--soft); }
+  @media (min-width: 48rem) {
+    .shelf { grid-template-columns: 1fr 3fr; column-gap: 2rem; padding-block: 1rem; }
+    .shelf-perch { display: block; }
+    .shelf-name { padding-block: 1.1rem; }
+  }
+
+  .row { display: grid; gap: .15rem 2rem; border-radius: .75rem; padding: .75rem; margin-inline: -.75rem; transition: background-color var(--quick); }
+  .row-title { font-size: clamp(1.3125rem, 1.15rem + .7vw, 1.75rem); font-weight: 700; line-height: 1.2; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .2em; transition: text-decoration-color var(--quick); }
+  .row:hover { background: light-dark(rgb(255 255 255 / .38), rgb(255 255 255 / .07)); }
+  .row:active { background: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .13)); }
+  .row:hover .row-title { text-decoration-color: currentColor; }
+  @media (min-width: 60rem) { .row { grid-template-columns: 1fr 1fr; align-items: baseline; } }
+
+  .mail { display: inline-block; margin-top: 1rem; padding-block: .5rem; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1.25rem, .7rem + 2.6vw, 2.5rem); font-weight: 700; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: .12em; text-underline-offset: .22em; transition: text-decoration-thickness var(--quick); }
+  .mail:hover { text-decoration-thickness: .2em; }
+
+  .hill { display: block; width: 100%; height: clamp(110px, 14vw, 200px); margin-bottom: -1px; color: var(--ground); }
+  .hill-bed { position: absolute; top: clamp(74px, 9.4vw, 134px); left: 26%; width: 6rem; }
+
+  .detail { width: min(56rem, 100% - 2rem); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; overflow-y: auto; border-radius: 1.25rem; background: var(--pane); color: var(--ink); padding: 0; box-shadow: 0 2rem 5rem -1rem rgb(0 0 0 / .5); }
+  .detail:modal { overscroll-behavior: contain; }
+  .detail::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(6 11 36 / .62); }
+  /* Opens with a short rise from below, where the list it came from is. */
+  .detail { transition: opacity 180ms ease-out, translate 240ms cubic-bezier(.2, .8, .2, 1); }
+  .detail::backdrop { transition: opacity 180ms ease-out; }
+  @starting-style {
+    .detail[open], .detail[open]::backdrop { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style { .detail[open] { translate: 0 2rem; } }
+  }
+  .detail-close { position: sticky; z-index: 2; top: .75rem; margin: .75rem .75rem -3.5rem auto; background: var(--pane); box-shadow: 0 0 0 1px var(--line); }
+  .detail-close:hover { background: var(--sun); color: var(--on-sun); }
+  .detail-media > * { display: block; width: 100%; height: auto; }
+  .detail-art { aspect-ratio: 5 / 2; background: light-dark(#d9eafb, #1b2560); }
+  .detail-art > * { height: 100%; }
+  .detail-body { padding: 2rem 1.25rem 1.5rem; }
+  @media (min-width: 48rem) { .detail-body { padding: 2.5rem 3rem 2rem; } }
+  .detail-points { display: grid; gap: .6rem; margin-top: 1.5rem; max-width: 42rem; padding-left: 1.2rem; list-style: square; }
+  .detail-points ::marker { color: light-dark(#4d7fc4, var(--sun)); }
+}
+
+/* The sky: three layers that fade in as you scroll, from midday (or midnight) to dusk (or dawn). */
+.sky, .sky-layer { position: fixed; inset: 0; height: 100lvh; pointer-events: none; }
+.sky { z-index: -1; background: linear-gradient(180deg, light-dark(#8cc0ef, #070c26), light-dark(#d9ecfc, #18215a)); }
+.sky-layer { opacity: 0; }
+.sky-1 { background: linear-gradient(180deg, light-dark(#97c2ee, #0a1034), light-dark(#e4ebf7, #241f66)); }
+.sky-2 { background: linear-gradient(180deg, light-dark(#a4bfea, #10163f), light-dark(#f8dcc0, #41286c)); }
+.sky-3 { background: linear-gradient(180deg, light-dark(#a9b9e6, #171a4c), light-dark(#efc3bd, #4b2c6b) 55%, light-dark(#ffb98a, #a14f55)); }
+.stars { position: absolute; top: 5rem; right: 0; width: 25%; height: 24rem; display: none; color: #dfe5ff; pointer-events: none; }
+@media (min-width: 60rem) { .stars { display: var(--night); } }
+
+/* The cat. Two coats in the sheet: black for the day sky, white for the night. */
+.cat { position: absolute; z-index: 20; top: 0; left: 0; width: 60px; height: 60px; visibility: hidden; touch-action: manipulation; }
+.cat-sprite { display: block; width: 60px; height: 60px; scale: var(--facing, 1) 1; background: url('./assets/milu-sprites.png') calc(var(--frame, 8) * -60px) calc(var(--coat) * -60px) / 1380px 120px; image-rendering: pixelated; }
+.cat-heart { position: absolute; top: -14px; left: 22px; width: 20px; height: 20px; animation: heart 1s ease-out forwards; }
+@keyframes nav-in { from { opacity: 0; } }
+@keyframes heart { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; transform: translateY(-34px); } }
+
+/* Line drawings in the project details. */
 .led { animation: blink 1.6s steps(1) infinite; }
 .flow { stroke-dasharray: 4 8; animation: dash 1.1s linear infinite; }
 .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 4.5s ease-in-out infinite; }
-.panel-in { animation: panelIn .35s cubic-bezier(.2, .8, .2, 1); }
-
-/* Hero shape buttons: wrap evenly instead of overflowing when the row runs out of room. */
-.shape-picker { flex-wrap: wrap; flex-wrap: balance; }
-
-.card-link::after { content: ''; position: absolute; inset: 0; }
-.card-link:focus-visible { outline: none; }
-.card-link:focus-visible::after { outline: 2px solid currentColor; outline-offset: -2px; }
-
-/* Projects wheel. Without motion it stays a plain grid (Tailwind classes in Work.jsx).
-   With motion the section gets tall, its stage sticks to the viewport, and --p (0 → 1)
-   spins the wheel so each card passes through the top. A scroll timeline drives --p;
-   older browsers get it from the scroll listener in Work.jsx. */
-@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-
-/* Padding lives here, not in Tailwind classes: Tailwind emits md: variants last, which would beat the overrides below. */
-.fan { padding: 7rem 1.5rem; }
-@media (min-width: 768px) { .fan { padding: 10rem 2.5rem; } }
-.fan-snap, .fan-hint { display: none; }
-
-/* Below 600px of height (landscape phones) the cards would shrink past legibility: keep the grid. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  html { scroll-snap-type: y proximity; }
-
-  .fan {
-    --w: min(clamp(250px, 23vw, 320px), calc((100svh - 13rem) / 1.5));
-    --h: calc(var(--w) * 1.5);
-    --r: calc(var(--w) * 2.6);
-    --step: 26deg;
-    --pace: 55svh;
-    --top: 11rem;
-    position: relative;
-    height: calc(100svh + (var(--n) - 1) * var(--pace));
-    padding: 0;
-    view-timeline: --fan block;
-  }
-  @media (max-width: 767px) {
-    .fan { --w: min(74vw, 290px, calc((100svh - 12rem) / 1.5)); --r: calc(var(--w) * 2.3); --step: 30deg; --top: 10rem; }
-  }
-
-  /* One snap point per card, so the wheel settles with a card on top. */
-  .fan-snap { display: block; position: absolute; top: calc(var(--i) * var(--pace)); width: 1px; height: 1px; scroll-snap-align: start; }
-
-  .fan-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
-  .fan-head { padding: 6rem 1.5rem 0; }
-  @media (min-width: 768px) { .fan-head { padding-inline: 2.5rem; } }
-
-  .fan-hint { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; padding-bottom: .5rem; }
-  .fan-bar { position: relative; width: 8rem; height: 2px; background: rgb(var(--line)); }
-  .fan-bar::after { content: ''; position: absolute; inset: 0; background: rgb(var(--fg)); transform-origin: left; scale: var(--p) 1; }
-
-  /* The wheel is a zero-size point (its center) below the top card. */
-  .fan-wheel {
-    display: block;
-    position: absolute;
-    left: 50%;
-    top: calc(var(--top) + var(--h) / 2 + var(--r));
-    width: 0;
-    height: 0;
-    margin: 0;
-    rotate: calc(var(--p) * (var(--n) - 1) * var(--step) * -1);
-  }
-  .fan-card {
-    position: absolute;
-    left: calc(var(--w) / -2);
-    top: calc(-1 * (var(--r) + var(--h) / 2));
-    width: var(--w);
-    height: var(--h);
-    transform-origin: 50% calc(var(--r) + var(--h) / 2);
-    rotate: calc(var(--i) * var(--step));
-  }
-  /* Distance (in cards) from the top slot shrinks and fades the cards on the sides. */
-  .fan-face {
-    --x: calc(var(--p) * (var(--n) - 1) - var(--i));
-    --d: min(max(var(--x), -1 * var(--x)), 2);
-    scale: calc(1 - var(--d) * .07);
-    opacity: calc(1 - var(--d) * .22);
-    box-shadow: 0 18px 40px -24px rgb(0 0 0 / .45);
-  }
-  .fan-art { aspect-ratio: 16 / 9; }
-  .fan-text { flex-shrink: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  @media (min-width: 1280px) and (min-height: 820px) { .fan-text { -webkit-line-clamp: 3; } }
-
-  @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
-    .fan-stage {
-      animation: fan-spin linear both;
-      animation-timeline: --fan;
-      animation-range: contain 0% contain 100%;
-    }
-  }
-}
-@keyframes fan-spin { from { --p: 0; } to { --p: 1; } }
-
-.pl { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgb(var(--bg)); transition: opacity .4s ease, visibility .4s; }
-.pl--out { opacity: 0; visibility: hidden; }
-.pl-star { width: clamp(72px, 16vw, 120px); height: auto; overflow: visible; animation: pl-pop .9s cubic-bezier(.22, 1, .36, 1) forwards; }
-.pl-arm { fill: rgb(var(--fg)); fill-opacity: 0; stroke: rgb(var(--fg)); stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-draw .7s cubic-bezier(.65, 0, .35, 1) forwards, pl-fill .25s ease .7s forwards; }
-
-@keyframes fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes blink { 50% { opacity: .25; } }
 @keyframes dash { to { stroke-dashoffset: -24; } }
 @keyframes draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-@keyframes panelIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes pl-draw { to { stroke-dashoffset: 0; } }
-@keyframes pl-fill { to { fill-opacity: 1; } }
-@keyframes pl-pop { from { transform: rotate(-45deg) scale(.6); } to { transform: rotate(0) scale(1); } }
+[data-paused] :is(.led, .flow, .draw) { animation: none; stroke-dashoffset: 0; }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rise { opacity: 1; }
-  .draw { stroke-dashoffset: 0; }
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
