@@ -1,0 +1,57 @@
+.contact { position: relative; height: 175vh; height: 175svh; border-top: 1px solid var(--line); --bars: 20svh; --cat: min(100svh, 62vw); }
+.contact-stage { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; grid-template: 'where links' auto 'call mail' 1fr 'name type' auto / 1fr 1fr; overflow: clip; padding: calc(var(--nav-h) + 1.5rem) var(--edge) calc(var(--bars) + .75rem); }
+/* Solid dots here: this drawing is about hard black and white. */
+.contact .monitor { top: auto; bottom: 0; height: round(var(--cat), 2px); mask: none; }
+.bars { position: absolute; inset: auto 0 0; width: 100%; height: round(var(--bars), 2px); color: var(--ink); image-rendering: pixelated; pointer-events: none; }
+.contact-stage > :not(canvas) { position: relative; }
+
+.contact h3 { font-size: .6875rem; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); margin-bottom: .5rem; }
+.contact-where { grid-area: where; font-size: .75rem; }
+.contact-icons { display: flex; gap: .625rem; margin-top: 1rem; }
+.contact .round { width: 2.75rem; height: 2.75rem; }
+.contact-links { grid-area: links; justify-self: end; text-align: right; font-size: .75rem; }
+.contact-links a { display: inline-flex; min-height: 1.75rem; align-items: center; text-underline-offset: .3em; }
+.contact-links a:hover { text-decoration: underline; }
+
+.contact-call, .contact-mail { align-self: end; margin-bottom: 1.25rem; --big: clamp(3rem, min(5.4vw, 13svh), 7rem); }
+.contact-call { grid-area: call; }
+.contact-call h2, .mail { width: min-content; font: 850 var(--big)/.84 var(--display); letter-spacing: -.01em; text-transform: uppercase; }
+.contact-call p { max-width: 15rem; margin-top: 1rem; font: 450 1.125rem/1.4 var(--serif); }
+.contact-mail { grid-area: mail; justify-self: end; text-align: right; }
+.mail { display: block; margin-left: auto; padding-block: .06em; transition: background-color var(--quick), color var(--quick); }
+.mail:hover { background: var(--ink); color: var(--bg); }
+.contact-copy { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin-top: 1rem; font-size: .75rem; }
+.contact .button { background: var(--bg); }
+.contact .button:hover { background: var(--ink); }
+
+.legal { font-size: .6875rem; line-height: 1.5; color: var(--soft); }
+.legal-name { grid-area: name; }
+.legal-type { grid-area: type; text-align: right; }
+@media (max-width: 74.99rem) { .legal { max-width: 13rem; } .legal-type { justify-self: end; } }
+
+/* Taller than wide: the words go on top and the cat has the lower part for itself. */
+@media (min-width: 48rem) and (max-aspect-ratio: 11/10) {
+  .contact { --cat: 62svh; --bars: 14svh; }
+  .contact-stage { grid-template: 'call mail' auto 'where links' auto 'name type' 1fr / 1fr 1fr; row-gap: 2rem; padding-top: calc(var(--nav-h) + 2.5rem); padding-bottom: 0; }
+  .contact-call, .contact-mail { align-self: start; margin: 0; }
+  .legal { max-width: none; }
+}
+/* A phone: nothing is pinned, the words come first and the cat rises underneath. */
+@media (max-width: 47.99rem) {
+  .contact { height: auto; --cat: min(30rem, 128vw); --bars: 6.5rem; }
+  .contact-stage { position: relative; height: auto; grid-template: 'call' 'mail' 'links' 'where' 'name' 'type' / 1fr; justify-items: center; text-align: center; padding-block: 5rem calc(var(--cat) - 1rem); }
+  .contact-call, .contact-mail { margin: 0; --big: min(20vw, 7rem); }
+  .contact-call h2 { width: auto; }
+  .contact-call p { max-width: none; }
+  .contact-mail { justify-self: center; margin-top: 2.5rem; text-align: center; --big: min(17vw, 7rem); }
+  .mail { margin-inline: auto; }
+  .contact-copy { justify-content: center; }
+  .contact-links { justify-self: center; margin-top: 3.5rem; text-align: center; font-size: .8125rem; }
+  .contact-links a { min-height: 2.75rem; }
+  .contact-where { margin-top: 2rem; font-size: .8125rem; }
+  .contact-icons { justify-content: center; }
+  .legal-name { margin-top: 3rem; }
+  .legal { max-width: none; justify-self: center; }
+  .legal-type { max-width: 17rem; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 48rem) { .contact { height: 100vh; height: 100svh; } }

@@ -1,0 +1,121 @@
+.room { position: relative; padding: clamp(6.5rem, 21vh, 13rem) 1rem clamp(6.5rem, 23vh, 14rem); }
+.room-walls { position: absolute; inset: 0; }
+.room-walls canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; color: var(--line); }
+/* The cabinet is the back wall of the room, so the canvas draws right up to its edges. */
+.cabinet { --cell-h: 10.75rem; position: relative; width: min(100%, 42rem); margin-inline: auto; container-type: inline-size; background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+.cabinet-bar { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: .5rem 1.125rem; font-size: .75rem; }
+.cabinet-bar p { color: var(--soft); }
+.cabinet-bio { display: grid; gap: 1.6em; padding: clamp(2.25rem, 9cqi, 4rem) clamp(1.125rem, 8.5cqi, 3.625rem) clamp(2.75rem, 11cqi, 5rem); font: 500 clamp(1.1875rem, 1rem + 1.2cqi, 1.4375rem)/1.62 var(--serif); }
+.bio-big { font-weight: 430; font-size: clamp(1.875rem, 1rem + 4.6cqi, 3rem); line-height: 1.1; letter-spacing: -.012em; text-wrap: balance; }
+
+.cabinet-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.cell { position: relative; grid-column: span var(--span); height: var(--cell-h); }
+.cell + .cell { border-left: 1px solid var(--line); }
+
+/* Empty panels: hatching, and a band of light that crosses it as the page scrolls. */
+.cell-hatch { overflow: clip; background: var(--hatch); }
+.cell-hatch::before { content: ''; position: absolute; inset: 0 -100%; translate: 130% 0; background: linear-gradient(-45deg, transparent 46%, var(--line) 46% 46.4%, transparent 46.4% 47%, var(--soft) 47% 47.3%, var(--line) 47.3% 49.4%, transparent 49.4% 49.8%, var(--soft) 49.8% 50.2%, transparent 50.2% 51%, var(--line) 51% 51.3%, transparent 51.3%); }
+.cell-stripes::before { inset: 0 -200%; translate: none; background: repeating-linear-gradient(-45deg, var(--soft) 0 1.25rem, transparent 1.25rem 1.875rem, var(--line) 1.875rem 2.25rem, transparent 2.25rem 3.5rem); }
+
+/* Icons sit on a plate with a screw in each corner. */
+.cell-icon { display: grid; place-items: center; color: var(--soft); background: linear-gradient(currentColor 0 0) .75rem .75rem, linear-gradient(currentColor 0 0) calc(100% - .75rem) .75rem, linear-gradient(currentColor 0 0) .75rem calc(100% - .75rem), linear-gradient(currentColor 0 0) calc(100% - .75rem) calc(100% - .75rem); background-size: 4px 4px; background-repeat: no-repeat; }
+.cell-icon svg { width: 4.5rem; height: auto; }
+.cat-eyes { transition: translate 200ms ease-out; }
+
+.drawer { padding: 2px; text-align: left; }
+.drawer-face { position: relative; display: flex; height: 100%; flex-direction: column; justify-content: flex-end; border: 1px solid var(--line); background: var(--bg); padding: .75rem .875rem 1.875rem; }
+.drawer-title { font: 430 clamp(1.625rem, .55rem + 6.2cqi, 3.125rem)/.98 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.drawer-big .drawer-title { font: 850 clamp(3rem, 1rem + 10.5cqi, 5.5rem)/.82 var(--display); letter-spacing: -.01em; text-transform: uppercase; }
+.drawer-small .drawer-title { font-size: 2.75rem; }
+.drawer-note { margin-top: .375rem; font: italic 450 .875rem/1.15 var(--serif); color: var(--soft); }
+.drawer-handle { position: absolute; bottom: .75rem; left: 50%; width: 2.875rem; height: .375rem; margin-left: -1.4375rem; border: 1px solid var(--soft); }
+.drawer-stamp { position: absolute; top: .875rem; right: .625rem; border: 1px solid currentColor; outline: 1px solid var(--line); outline-offset: 2px; padding: .05rem .45rem; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; rotate: -6deg; }
+
+/* A drawer comes towards you when you point at it, and stays out while it is open. */
+.drawer:focus-visible { outline: 0; }
+.drawer:focus-visible .drawer-face { outline: 2px solid var(--ink); outline-offset: 3px; }
+.drawer:is(:focus-visible, [aria-expanded='true']) { z-index: 2; }
+.drawer[aria-expanded='true'] .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .75rem 1.5rem var(--bg); }
+.drawer[aria-expanded='true'] .drawer-handle { scale: 1.5 1; border-color: var(--ink); background: var(--ink); }
+.cabinet:has(.drawer[aria-expanded='true']) .drawer:not([aria-expanded='true'], :hover, :focus-visible) .drawer-face { color: var(--soft); }
+@media (hover: hover) {
+  .drawer:hover { z-index: 3; }
+  .drawer:hover .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .75rem 1.5rem var(--bg); }
+  .drawer:hover .drawer-handle { scale: 1.5 1; border-color: var(--ink); }
+  .cabinet:has(.drawer:hover) .drawer:not([aria-expanded='true'], :hover, :focus-visible) .drawer-face { color: var(--soft); }
+}
+.drawer:active .drawer-face { scale: 1.01; }
+
+/* The tray hangs from its bottom edge, so it slides out from behind the drawer front. */
+.tray { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; align-content: end; overflow: hidden; visibility: hidden; }
+.tray[data-open] { grid-template-rows: 1fr; visibility: visible; }
+.tray-clip { display: flex; min-height: 0; flex-direction: column; justify-content: flex-end; }
+.tray-box { flex: none; }
+.tray-bar { display: flex; align-items: center; justify-content: space-between; border-block: 1px solid var(--line); background: var(--surface-2); padding-left: 1.125rem; font-size: .75rem; }
+.tray-bar p { padding-block: .25rem; line-height: 1.5; }
+.tray-bar button { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; padding-inline: 1.125rem; transition: background-color var(--quick), color var(--quick); }
+.tray-bar button:hover { background: var(--ink); color: var(--bg); }
+.tray-bar button:focus-visible { outline-offset: -4px; }
+.tray-body { display: grid; background: var(--surface); }
+.tray-stage { display: flex; min-width: 0; flex-direction: column; background: var(--bg); }
+.tray-stage > :is(img, video) { width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+/* Strict containment: a moving dot must not lay out the whole cabinet again. */
+.tray-art { flex: 1; min-height: 16rem; contain: strict; background: radial-gradient(var(--grid) 1px, transparent 1.5px) 0 0 / 1rem 1rem; }
+.tray-art svg { position: absolute; inset: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); }
+.tray-stage ul { margin-top: auto; font-size: .75rem; line-height: 1.5; }
+.tray-stage ul li { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; border-top: 1px solid var(--line); padding: .5rem 1.125rem; }
+.tray-stage > :is(img, video) + ul { flex: 1; display: grid; margin-top: 0; }
+.tray-stage > :is(img, video) + ul li { align-content: center; }
+.tray-stage > :is(img, video) + ul li:first-child { border-top: 0; }
+.tray-stage strong { font-weight: 600; }
+.tray-stage li span { color: var(--soft); }
+.tray-stage ol { position: relative; display: grid; flex: 1; align-content: center; gap: 2.25rem; padding: 2rem 1.125rem 2rem 3.25rem; background: var(--hatch); }
+.tray-stage ol::before { content: ''; position: absolute; inset: 0 auto 0 1.625rem; border-left: 1px solid var(--line); }
+.tray-stage ol li { position: relative; font-size: .75rem; }
+.tray-stage ol li::before { content: ''; position: absolute; top: .85rem; left: -2rem; width: .75rem; height: .75rem; border: 1px solid var(--ink); background: var(--bg); }
+.tray-stage ol li:last-child::before { background: var(--ink); }
+.tray-stage ol strong { display: block; font: 850 clamp(2.5rem, 8cqi, 3.5rem)/.9 var(--display); text-transform: uppercase; }
+.tray-text { padding: 1.5rem 1.125rem 1.75rem; font: 500 1rem/1.5 var(--serif); }
+.tray-text h3 { margin-bottom: .75rem; font-weight: 430; font-size: 2.125rem; line-height: 1; letter-spacing: -.01em; }
+.tray-text dl { margin-block: 1.25rem; border-bottom: 1px solid var(--line); font: 500 .75rem/1.5 var(--mono); }
+.tray-text dl div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-block: .45rem; }
+.tray-text .button { font-family: var(--mono); }
+.tray-text dt { color: var(--soft); }
+.tray-text dd { text-align: right; }
+
+@media (min-width: 40rem) {
+  .tray-body { grid-template-columns: 4fr 3fr; }
+  .tray-text { border-left: 1px solid var(--line); padding: 1.75rem 1.5rem 2rem; }
+  .tray-wide .tray-body { grid-template-columns: 1fr; }
+  .tray-wide .tray-text { display: grid; grid-template-columns: 4fr 3fr; column-gap: 2rem; border-left: 0; }
+  .tray-wide .tray-text :is(h3, p, a) { grid-column: 1; }
+  .tray-wide .tray-text dl { grid-area: 1 / 2 / 4 / 3; align-self: start; margin-block: .25rem 0; }
+  .tray-wide .tray-text a { justify-self: start; margin-top: 1.25rem; }
+}
+@media (max-width: 39.99rem) {
+  .cabinet { --cell-h: 9rem; }
+  .cabinet-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cell { grid-column: span var(--slim); }
+  .cell[data-slim='0'] { display: none; }
+  .drawer-face { padding-inline: .625rem; }
+  .drawer:not(.drawer-big) .drawer-title { font-size: clamp(1.4375rem, 8cqi, 2.25rem); }
+  .tray-text { border-top: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-face { transition: scale 360ms var(--glide), color 240ms ease-out, border-color var(--quick); }
+  .drawer-handle { transition: scale 360ms var(--glide), background-color var(--quick); }
+  .tray { transition: grid-template-rows 560ms var(--glide), visibility 560ms; }
+  .cursor { animation: blink 1.2s steps(1) infinite; }
+  .cat-eyes { transform-box: fill-box; transform-origin: center; animation: wink 5s infinite; }
+}
+@keyframes wink { 0%, 94%, 100% { scale: 1; } 97% { scale: 1 .1; } }
+
+/* Tied to the scroll. Off while paused, because a paused scroll animation would freeze halfway. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-paused]) .cell-hatch::before { animation: sweep linear both; animation-timeline: view(); }
+    :root:not([data-paused]) .cell-stripes::before { animation-name: roll; }
+    @keyframes sweep { from { translate: -60% 0; } to { translate: 60% 0; } }
+    @keyframes roll { from { translate: 0 0; } to { translate: 14.85rem 0; } }
+  }
+}

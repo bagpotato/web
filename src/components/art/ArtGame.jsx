@@ -24,6 +24,8 @@ export default function ArtGame({ className = "", still = false }) {
       dir = DIRS[0];
       score = 0;
       place();
+      // Start a few bites in, so a still frame already shows a game.
+      for (let i = 0; i < 400 && score < 6; i++) step();
     };
 
     const step = () => {
@@ -51,15 +53,14 @@ export default function ArtGame({ className = "", still = false }) {
     };
 
     return (t, w, h, color) => {
-      // Everything scales with the space the card gives the canvas, which in the
-      // projects wheel can be as short as ~140px, so the board always fits the window.
-      const pad = Math.round(Math.min(16, h * 0.06, w * 0.05));
-      const tw = Math.min(w - pad * 2, 460);
-      const th = Math.min(h - pad * 2, 300);
+      // The window fills the space it gets: tall in the carousel, wide in the project page.
+      const pad = Math.round(Math.min(28, h * 0.06, w * 0.06));
+      const tw = Math.min(w - pad * 2, 760);
+      const th = Math.min(h - pad * 2, 520);
       const x = Math.round((w - tw) / 2);
       const y = Math.round((h - th) / 2);
       const small = th < 160;
-      const fs = small ? 9 : tw < 300 ? 10 : 12;
+      const fs = small ? 9 : tw < 240 ? 11 : 14;
       const bar = small ? 16 : 22;
       const inset = small ? 8 : 12;
 
@@ -73,7 +74,7 @@ export default function ArtGame({ className = "", still = false }) {
 
       ctx.globalAlpha = 0.5;
       ctx.beginPath();
-      ctx.roundRect(x + 0.5, y + 0.5, tw - 1, th - 1, small ? 4 : 6);
+      ctx.rect(x + 0.5, y + 0.5, tw - 1, th - 1);
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(x, y + bar + 0.5);
@@ -107,8 +108,8 @@ export default function ArtGame({ className = "", still = false }) {
 
       const gx = x + inset + 4;
       const gy = lineY + (small ? 6 : 10);
-      const c = Math.max(8, Math.min(Math.floor((tw - inset * 2 - 8) / cw), 72));
-      const r = Math.max(3, Math.min(Math.floor((y + th - (small ? 6 : 10) - gy - 4) / ch), 14));
+      const c = Math.max(8, Math.min(Math.floor((tw - inset * 2 - 8) / cw), 90));
+      const r = Math.max(3, Math.min(Math.floor((y + th - (small ? 6 : 10) - gy - 4) / ch), 40));
       if (c !== cols || r !== rows) {
         cols = c;
         rows = r;

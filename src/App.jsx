@@ -3,17 +3,20 @@ import useTheme from './hooks/useTheme.js';
 import useProjectRoute from './hooks/useProjectRoute.js';
 import { MotionProvider } from './hooks/useMotion.jsx';
 import { WORK } from './data/work.js';
-import Sky from './components/Sky.jsx';
+import Preloader from './components/Preloader.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
-import Projects from './components/Projects.jsx';
+import Reach from './components/Reach.jsx';
 import About from './components/About.jsx';
+import Work from './components/Work.jsx';
+import Way from './components/Way.jsx';
+import Screens from './components/Screens.jsx';
+import Questions from './components/Questions.jsx';
 import Contact from './components/Contact.jsx';
-import Cat from './components/Cat.jsx';
 import ProjectDetail from './components/ProjectDetail.jsx';
 
 export default function App() {
-  const [dark, toggleTheme] = useTheme();
+  const [light, toggleTheme] = useTheme();
   const [slug, closeProject] = useProjectRoute();
   const project = WORK.find((p) => p.slug === slug);
 
@@ -23,16 +26,20 @@ export default function App() {
 
   return (
     <MotionProvider>
-      <a href="#content" className="skip button">Skip to content</a>
-      <Sky />
-      <Nav dark={dark} toggleTheme={toggleTheme} />
+      <Preloader />
+      <a href="#content" className="skip button button-main">Skip to content</a>
+      <Nav light={light} toggleTheme={toggleTheme} />
       <main id="content" tabIndex={-1}>
-        <Hero />
-        <Projects />
-        <About />
+        <Hero light={light} />
+        <Reach light={light} />
+        <About light={light} />
+        <Work light={light} />
+        <Way />
+        <Screens />
+        <Questions />
       </main>
-      <Contact />
-      <Cat />
+      <Contact light={light} />
+      <div className="grain" aria-hidden="true" />
       {project && <ProjectDetail project={project} onClose={closeProject} />}
     </MotionProvider>
   );

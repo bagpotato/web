@@ -1,45 +1,37 @@
 import { useEffect, useState } from 'react';
 
-const KEY = 'color-scheme';
-const system = matchMedia('(prefers-color-scheme: dark)');
-const meta = () => document.querySelector('meta[name="color-scheme"]');
-const isDark = () => (meta().content === 'light dark' ? system.matches : meta().content === 'dark');
+const KEY = 'theme';
+const root = document.documentElement;
 
-// The <meta name="color-scheme"> tag is the source of truth (index.html sets it before paint,
-// index.css reads it). Only a choice that differs from the system is stored.
+// Called before React renders again, because the drawings read their colours as soon as they do.
+const apply = (light) => {
+  root.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name="theme-color"]').content = light ? '#eeeeee' : '#000000';
+};
+
+// Dark unless the visitor picks light. index.html sets data-theme before the first paint.
 export default function useTheme() {
-  const [dark, setDark] = useState(isDark);
+  const [light, setLight] = useState(() => root.dataset.theme === 'light');
 
   useEffect(() => {
-    const sync = () => setDark(isDark());
     const fromOtherTab = (e) => {
       if (e.key !== KEY) return;
-      meta().content = e.newValue ?? 'light dark';
-      sync();
+      apply(e.newValue === 'light');
+      setLight(e.newValue === 'light');
     };
-    system.addEventListener('change', sync);
     window.addEventListener('storage', fromOtherTab);
-    return () => {
-      system.removeEventListener('change', sync);
-      window.removeEventListener('storage', fromOtherTab);
-    };
+    return () => window.removeEventListener('storage', fromOtherTab);
   }, []);
 
-  // The phone's status bar follows the sky, also when the visitor picks a theme by hand.
-  useEffect(() => {
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#070c26' : '#8cc0ef'; });
-  }, [dark]);
-
   const toggle = () => {
-    const target = isDark() ? 'light' : 'dark';
-    const override = (target === 'dark') !== system.matches;
-    meta().content = override ? target : 'light dark';
+    const next = !light;
+    apply(next);
     try {
-      if (override) localStorage.setItem(KEY, target);
+      if (next) localStorage.setItem(KEY, 'light');
       else localStorage.removeItem(KEY);
     } catch { /* storage is blocked: the choice lasts for this visit */ }
-    setDark(isDark());
+    setLight(next);
   };
 
-  return [dark, toggle];
+  return [light, toggle];
 }

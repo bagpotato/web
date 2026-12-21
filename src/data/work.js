@@ -1,5 +1,4 @@
 import ArtNet from '../components/art/ArtNet.jsx';
-import ArtWeb from '../components/art/ArtWeb.jsx';
 import ArtMail from '../components/art/ArtMail.jsx';
 import ArtRack from '../components/art/ArtRack.jsx';
 import ArtBrain from '../components/art/ArtBrain.jsx';
@@ -7,10 +6,10 @@ import ArtGame from '../components/art/ArtGame.jsx';
 import asciiVideo from '../assets/work/ascii-chill.mp4';
 import asciiStill from '../assets/work/ascii-chill.webp';
 import dotfilesStill from '../assets/work/dotfiles.webp';
+import mapStill from '../assets/work/map.webp';
 import { FEATURED } from './featured.js';
 
-// Everything else. `group` is the heading each one sits under in the list.
-export const MORE = [
+const MORE = [
   {
     slug: 'secnet-auditor',
     group: 'Servers and systems',
@@ -33,7 +32,7 @@ export const MORE = [
     repo: 'mapa-interactivo-cataluna',
     title: 'Interactive map of Catalonia',
     text: '98 places across Catalonia, Mallorca and Menorca on one map.',
-    Art: ArtWeb,
+    media: { type: 'image', src: mapStill, width: 1280, height: 800, alt: 'A dark map with 98 coloured pins over Catalonia, Mallorca and Menorca, and filters by region and type. The interface is in Catalan.' },
     demo: { href: 'https://coneix-cat.netlify.app/', label: 'Open the map' },
     summary: 'An atlas for exploring Catalonia, Mallorca and Menorca. It puts 98 places on one map you can filter, search and open.',
     points: [
@@ -171,8 +170,5 @@ export const MORE = [
   }
 ];
 
-const ORDER = ['Servers and systems', 'AI', 'Terminal', 'Automation', 'Web'];
-export const GROUPS = ORDER.map((name) => ({ name, items: MORE.filter((p) => p.group === name) }));
-
-// Every project with a detail page, in the order the home page shows them.
-export const WORK = [...FEATURED, ...GROUPS.flatMap((g) => g.items)];
+// Every project, in the order the carousel shows them.
+export const WORK = [...FEATURED.map((p) => ({ ...p, group: 'Desktop' })), ...MORE];

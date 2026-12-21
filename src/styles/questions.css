@@ -1,0 +1,53 @@
+/* The letters wait in the middle of the screen while the list slides over them. The box is only as tall as
+   the letters, and the list as wide, so they are fully covered by the time the section lets them go. */
+.faq { --big: min(27vw, 23rem, 52svh); --tall: calc(var(--big) * .96); --wide: min(100% - 2 * var(--edge), 68rem); position: relative; overflow: clip; padding-block: 20svh 16svh; }
+.faq-letters { position: sticky; top: calc((100vh - var(--tall)) / 2); top: calc((100svh - var(--tall)) / 2); display: flex; width: var(--wide); height: var(--tall); justify-content: space-between; margin-inline: auto; }
+.faq-letters > span { font: 850 var(--big)/.8 var(--display); }
+.faq-letters > p { font-size: .75rem; line-height: 1.5; color: var(--soft); }
+/* The captions belong to F and to Q: one hangs at the foot, the other at the head. */
+.faq-letters > p:nth-of-type(1) { align-self: end; margin: 0 auto calc(var(--big) * .12) 1rem; }
+.faq-letters > p:nth-of-type(2) { margin: calc(var(--big) * .03) 1rem 0 auto; text-align: right; }
+
+.birds { position: absolute; z-index: 1; top: calc((var(--tall) - 100svh) / 2); left: calc(50% - 50vw); width: 100vw; height: 100svh; overflow: clip; pointer-events: none; }
+.birds svg { position: absolute; left: 0; fill: var(--ink); stroke: var(--bg); stroke-width: .5; paint-order: stroke; shape-rendering: crispEdges; overflow: visible; animation: cross var(--cross) var(--start) linear infinite; }
+.birds path { animation: flap .56s steps(1) infinite; }
+.birds path + path { animation-delay: -.28s; }
+@keyframes cross { from { transform: translateX(-10vw); } to { transform: translateX(105vw); } }
+@keyframes flap { 50% { opacity: 0; } }
+
+.faq-list { position: relative; z-index: 2; width: var(--wide); margin: 24svh auto 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.faq-list .milu { top: calc(var(--size) * -1); left: 0; }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary { position: relative; display: grid; grid-template-columns: 9rem 1fr; align-items: center; padding: 1.375rem 4rem 1.375rem 1.25rem; list-style: none; cursor: pointer; transition: background-color var(--quick); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary span { font: 550 clamp(1.375rem, 1rem + 1.1vw, 1.875rem)/1.1 var(--display); text-transform: uppercase; transition: translate .32s var(--glide); }
+.faq summary small { grid-area: 1 / 1; font-size: .75rem; color: var(--soft); }
+/* The plus: two bars, and the upright one folds away when the answer is open. */
+.faq summary::before, .faq summary::after { content: ''; position: absolute; top: 50%; right: 1.5rem; width: 1rem; height: 1px; background: var(--ink); transition: rotate .32s var(--glide); }
+.faq summary::after { rotate: 90deg; }
+.faq [open] > summary::after { rotate: 0deg; }
+.faq summary:hover { background: var(--surface-2); }
+.faq summary:focus-visible { outline-offset: -3px; }
+.faq details p { max-width: 54rem; padding: 0 4rem 2rem 10.25rem; font: 450 clamp(1.125rem, 1rem + .4vw, 1.3125rem)/1.55 var(--serif); }
+.faq details::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+.faq details:not([open])::details-content { block-size: 0; }
+@media (hover: hover) { .faq summary:hover span { translate: .5rem 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .faq details::details-content { transition: block-size, content-visibility; transition-duration: .32s; transition-timing-function: var(--glide); transition-behavior: allow-discrete; }
+}
+@media (max-width: 47.99rem) {
+  .faq { --big: 38vw; }
+  .faq-letters > p { position: absolute; bottom: calc(100% + .75rem); left: 0; margin: 0 !important; font-size: .6875rem; }
+  .faq-letters > p:nth-of-type(2) { right: 0; left: auto; }
+  .faq summary { grid-template-columns: 1fr; padding: 1.125rem 3rem 1.125rem .25rem; }
+  .birds svg:nth-child(n + 4) { display: none; }
+  .faq summary small { display: none; }
+  .faq summary::before, .faq summary::after { right: .5rem; }
+  .faq details p { padding: 0 2rem 1.5rem .25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .birds { display: none; }
+  .faq-letters { position: relative; top: auto; }
+  .faq-list { margin-top: 6rem; }
+  .faq summary *, .faq summary::after { transition: none; }
+}

@@ -1,44 +1,80 @@
+import { useEffect, useRef, useState } from 'react';
+import { Mail } from 'lucide-react';
 import { LINKS } from '../data/links.js';
-import Stars from './Stars.jsx';
-
-const HILL = 'M0 180V120C200 90 340 140 560 118S900 70 1100 108S1340 120 1440 96V180Z';
-// x, tree top, base, half width. Bases sit just inside the hill.
-const PINES = [[120, 58, 118, 17], [160, 74, 120, 13], [192, 64, 124, 15], [520, 74, 128, 15], [556, 88, 126, 11], [900, 30, 96, 18], [945, 46, 94, 14], [985, 38, 100, 16], [1290, 66, 122, 15], [1330, 78, 122, 12]];
-
-const pine = ([x, top, base, w]) => {
-  const h = base - top;
-  const side = (s) => `L${x + s * w * 0.5} ${top + h * 0.38}H${x + s * w * 0.25}L${x + s * w * 0.75} ${top + h * 0.7}H${x + s * w * 0.4}L${x + s * w} ${base}`;
-  const left = `H${x - w}L${x - w * 0.4} ${top + h * 0.7}H${x - w * 0.75}L${x - w * 0.25} ${top + h * 0.38}H${x - w * 0.5}Z`;
-  return `M${x} ${top}${side(1)}${left}`;
-};
+import useScrollScene from '../hooks/useScrollScene.js';
+import useNarrow, { useReducedMotion } from '../hooks/useNarrow.js';
+import Bars from '../scenes/Bars.jsx';
+import Dots from '../scenes/Dots.jsx';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
+const [user, domain] = LINKS.mail.split('@');
 
-export default function Contact() {
+function CopyAddress() {
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!note) return undefined;
+    const id = setTimeout(() => setNote(''), 4000);
+    return () => clearTimeout(id);
+  }, [note]);
+
+  const copy = () => navigator.clipboard.writeText(LINKS.mail).then(() => setNote('Copied'), () => setNote('Copy failed'));
+
   return (
-    <footer id="contact" className="-scroll-mt-24 pt-36 md:-scroll-mt-40 md:pt-52">
-      <div className="wrap relative">
-        <Stars />
-        <h2 className="section-title wide">Write to me</h2>
-        <p className="lead mt-5">About one of these projects, or one of yours.</p>
-        <a href={`mailto:${LINKS.mail}`} className="mail wide">{LINKS.mail}</a>
-      </div>
+    <p className="contact-copy">
+      <span role="status">{note}</span>
+      <button type="button" className="button" onClick={copy}>Copy address</button>
+    </p>
+  );
+}
 
-      <div className="relative mt-28 md:mt-32">
-        {/* Where the cat curls up to sleep: the flat stretch of the hill between two groups of pines. */}
-        <div className="hill-bed" data-perch="sleep" />
-        <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMax slice" className="hill" aria-hidden="true">
-          <path fill="currentColor" d={`${HILL}${PINES.map(pine).join('')}`} />
-        </svg>
-        <div className="bg-ground pb-6 pt-2 text-on-ground">
-          <div className="wrap flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-            <p>© 2026 Juan David Morales Mendoza</p>
-            <ul className="flex gap-6">
-              <li><a href={LINKS.github} {...external} className="link">GitHub</a></li>
-              <li><a href={LINKS.linkedin} {...external} className="link">LinkedIn</a></li>
-            </ul>
+export default function Contact({ light }) {
+  const box = useRef(null);
+  const still = useReducedMotion();
+  const progress = useRef(0);
+  const narrow = useNarrow();
+  // The cat looks over the bars when the section arrives and is all the way up just before the page ends.
+  useScrollScene(box, ({ top, rect, vh }) => {
+    const left = (top + rect.height - vh) / vh;
+    const p = 1 - (left - (narrow ? 0.02 : 0.1)) / (narrow ? 0.6 : 1.1);
+    progress.current = still ? 1 : 1 - (1 - Math.min(1, Math.max(0, p))) ** 2;
+  });
+
+  return (
+    <footer id="contact" ref={box} className="contact">
+      <div className="contact-stage">
+        <Dots scene="monitor" progress={progress} cell={2} light={light} look className="monitor" />
+        <Bars light={light} />
+        <div className="contact-call">
+          <h2>Write to me</h2>
+          <p>About one of these projects, or one of yours.</p>
+        </div>
+        <div className="contact-mail">
+          <a href={`mailto:${LINKS.mail}`} className="mail">{user}<wbr />@{domain}</a>
+          <CopyAddress />
+        </div>
+        <div className="contact-where">
+          <h3>Where</h3>
+          <p>Barcelona</p>
+          <p>Second year of SMX at ITB</p>
+          <div className="contact-icons">
+            <a href={`mailto:${LINKS.mail}`} className="round" aria-label="Email"><Mail size={18} strokeWidth={1.5} aria-hidden="true" /></a>
+            <a href={LINKS.github} {...external} className="round" aria-label="GitHub"><GitHubIcon /></a>
+            <a href={LINKS.linkedin} {...external} className="round" aria-label="LinkedIn"><LinkedInIcon /></a>
           </div>
         </div>
+        <div className="contact-links">
+          <h3>Links</h3>
+          <ul>
+            <li><a href={LINKS.github} {...external}>github.com/bagpotato</a></li>
+            <li><a href={LINKS.linkedin} {...external}>LinkedIn</a></li>
+            <li><a href="https://coneix-cat.netlify.app/" {...external}>Map of Catalonia</a></li>
+            <li><a href="https://starlight-browser.netlify.app/demo.html" {...external}>Starlight demo</a></li>
+          </ul>
+        </div>
+        <p className="legal legal-name">© 2026 Juan David Morales Mendoza</p>
+        <p className="legal legal-type">Set in Big Shoulders, Bodoni Moda and Martian Mono</p>
       </div>
     </footer>
   );

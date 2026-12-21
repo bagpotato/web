@@ -1,73 +1,39 @@
 import { S } from '../../data/styles.js';
 
-const Y = [51, 95, 139, 183];
-const LINK = 'M150 120 H208';
-
-const GLYPHS = [
-  (cy) => (
-    <>
-      <circle cx="336" cy={cy} r="7" />
-      <ellipse cx="336" cy={cy} rx="3" ry="7" />
-      <path d={`M329 ${cy} H343`} />
-    </>
-  ),
-  (cy) => <path d={`M332 ${cy - 5} L326 ${cy} L332 ${cy + 5} M340 ${cy - 5} L346 ${cy} L340 ${cy + 5}`} />,
-  (cy) => (
-    <>
-      <ellipse cx="336" cy={cy - 4} rx="8" ry="3" />
-      <path d={`M328 ${cy - 4} V${cy + 4} C328 ${cy + 8} 344 ${cy + 8} 344 ${cy + 4} V${cy - 4}`} />
-    </>
-  ),
-  (cy) => (
-    <>
-      <path d={`M326 ${cy} C331 ${cy - 7} 341 ${cy - 7} 346 ${cy} C341 ${cy + 7} 331 ${cy + 7} 326 ${cy} Z`} />
-      <circle cx="336" cy={cy} r="2.5" />
-    </>
-  )
+const TOOLS = [
+  { x: 22, y: 22, route: 'M61 88 V118 H112 V132', icon: <><circle cx="0" cy="0" r="17" /><ellipse cx="0" cy="0" rx="7" ry="17" /><path d="M-17 0 H17" /></> },
+  { x: 200, y: 22, route: 'M239 88 V118 H188 V132', icon: <path d="M-8 -12 L-20 0 L-8 12 M8 -12 L20 0 L8 12 M4 -16 L-4 16" /> },
+  { x: 22, y: 272, route: 'M61 272 V242 H112 V228', icon: <><ellipse cx="0" cy="-10" rx="17" ry="6" /><path d="M-17 -10 V10 C-17 18 17 18 17 10 V-10 M-17 0 C-17 8 17 8 17 0" /></> },
+  { x: 200, y: 272, route: 'M239 272 V242 H188 V228', icon: <><path d="M-22 0 C-12 -15 12 -15 22 0 C12 15 -12 15 -22 0 Z" /><circle r="6" fill="currentColor" /></> }
 ];
+const PINS = [150, 165, 180, 195, 210];
 
+// The model runs in the middle of the machine; the web, code, memory and sight hang off it.
 export default function ArtRack() {
   return (
     <g {...S}>
-      {Y.map((y, i) => (
-        <g key={y}>
-          <rect x="40" y={y - 17} width="110" height="34" rx="3" />
-          <path d={`M54 ${y} H92`} opacity=".5" />
-          <circle className="led" style={{ animationDelay: i * 0.35 + 's' }} cx="122" cy={y} r="3" fill="currentColor" stroke="none" />
-          <circle cx="134" cy={y} r="3" opacity=".4" />
+      <path d="M150 20 V120 M150 240 V340 M20 180 H90 M210 180 H280" strokeDasharray="1 7" opacity=".6" />
+      {TOOLS.map(({ x, y, route, icon }, i) => (
+        <g key={route}>
+          <path d={route} opacity=".45" strokeWidth="6" />
+          <path className="flow" d={route} />
+          <circle r="4.5" fill="currentColor" stroke="none">
+            <animateMotion dur="3.2s" begin={`${i * -0.8}s`} repeatCount="indefinite" path={route} keyPoints="1;0;1" keyTimes="0;.5;1" calcMode="linear" />
+          </circle>
+          <rect x={x} y={y} width="78" height="66" fill="var(--bg)" />
+          <path d={`M${x} ${y + 54} H${x + 78}`} opacity=".4" />
+          <g transform={`translate(${x + 39} ${y + 27})`}>{icon}</g>
+          <circle className="led" style={{ animationDelay: `${i * 0.4}s` }} cx={x + 70} cy={y + 60} r="2" fill="currentColor" stroke="none" />
         </g>
       ))}
-      <path d="M30 214 H160" opacity=".4" />
-
-      <path className="flow" d={LINK} />
-      <circle r="3" fill="currentColor" stroke="none">
-        <animateMotion dur="1.6s" repeatCount="indefinite" path={LINK} />
-      </circle>
-
-      <circle cx="230" cy="120" r="22" />
-      <circle cx="230" cy="120" r="7" fill="currentColor" stroke="none" />
-      <circle cx="230" cy="120" r="22">
-        <animate attributeName="r" values="22;36" dur="2.4s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values=".6;0" dur="2.4s" repeatCount="indefinite" />
-      </circle>
-
-      {Y.map((y, i) => {
-        const d = `M252 120 H282 V${y} H312`;
-        return (
-          <g key={y}>
-            <path className="flow" d={d} opacity=".7" />
-            <circle r="3" fill="currentColor" stroke="none" opacity="0">
-              <animateMotion dur="3.2s" begin={`${i * 0.8}s`} repeatCount="indefinite" path={d} keyPoints="0;1;1" keyTimes="0;.375;1" calcMode="linear" />
-              <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.375;.42;1" dur="3.2s" begin={`${i * 0.8}s`} repeatCount="indefinite" />
-            </circle>
-            <rect x="312" y={y - 15} width="48" height="30" rx="3" />
-            <g opacity=".45">
-              {GLYPHS[i](y)}
-              <animate attributeName="opacity" values=".45;.45;1;.45" keyTimes="0;.375;.45;1" dur="3.2s" begin={`${i * 0.8}s`} repeatCount="indefinite" />
-            </g>
-          </g>
-        );
-      })}
+      <path d={PINS.map((p) => `M90 ${p} H102 M198 ${p} H210`).join('') + PINS.map((p) => `M${p - 30} 120 V132 M${p - 30} 228 V240`).join('')} strokeWidth="3" />
+      <rect x="102" y="132" width="96" height="96" fill="var(--bg)" />
+      <rect x="112" y="142" width="76" height="76" fill="currentColor" stroke="none" />
+      <path d="M128 192 V168 L150 180 L172 168 V192" stroke="var(--bg)" strokeWidth="5" />
+      <rect x="102" y="132" width="96" height="96">
+        <animate attributeName="stroke-width" values="1.5;5;1.5" dur="3.2s" repeatCount="indefinite" />
+      </rect>
     </g>
   );
 }
+ArtRack.box = '0 0 300 360';

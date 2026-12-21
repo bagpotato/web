@@ -1,0 +1,25 @@
+.detail { width: min(72rem, 100% - 1.5rem); max-width: none; max-height: calc(100dvh - 1.5rem); margin: auto; overflow-y: auto; border: 1px solid var(--soft); background: var(--bg); color: var(--ink); padding: 0; }
+.detail:modal { overscroll-behavior: contain; }
+.detail::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / .72); }
+.detail { transition: opacity 180ms ease-out, clip-path 420ms var(--glide); clip-path: inset(0); }
+.detail::backdrop { transition: opacity 180ms ease-out; }
+@starting-style { .detail[open], .detail[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { @starting-style { .detail[open] { clip-path: inset(48% 0 48%); } } }
+.detail > .tray-bar { position: sticky; z-index: 2; top: 0; border-top: 0; }
+.detail-grid { display: grid; }
+.detail-media { display: grid; align-content: center; background: var(--surface); }
+.detail-media > * { width: 100%; height: auto; }
+.detail-media .cover-art, .detail-media .cover-type { min-height: 18rem; }
+.detail-body { padding: clamp(1.25rem, 3vw, 2.5rem); }
+.detail-body h1 { font: 850 clamp(2.5rem, 1.5rem + 4vw, 4.5rem)/.9 var(--display); text-transform: uppercase; }
+.detail-summary { margin-top: 1rem; font: 450 1.1875rem/1.5 var(--serif); }
+.detail-points { display: grid; gap: .6rem; margin-top: 1.25rem; padding-left: 1.1rem; list-style: square; font-size: .8125rem; }
+.detail-body dl { margin-block: 1.5rem; border-bottom: 1px solid var(--line); font-size: .8125rem; }
+.detail-body dl div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; border-top: 1px solid var(--line); padding-block: .5rem; }
+.detail-body dt { color: var(--soft); }
+.detail-nav { display: flex; border-top: 1px solid var(--line); }
+.detail-nav a { flex: 1; padding: 1rem 1.25rem; font: 800 1.5rem/1.1 var(--display); text-transform: uppercase; }
+.detail-nav a + a { border-left: 1px solid var(--line); text-align: right; }
+.detail-nav a:hover { background: var(--ink); color: var(--bg); }
+.detail-nav span { display: block; font: 400 .75rem/1.6 var(--mono); text-transform: none; }
+@media (min-width: 60rem) { .detail-grid { grid-template-columns: 6fr 5fr; } .detail-body { border-left: 1px solid var(--line); } }

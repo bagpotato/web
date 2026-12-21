@@ -1,0 +1,42 @@
+.screens { position: relative; border-top: 1px solid var(--line); padding-bottom: clamp(3rem, 8vh, 6rem); --gap: .5rem; }
+/* The last word hangs over this bar. Blended by difference, the text turns dark where the word covers it, in both themes. */
+.screens-bar { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem clamp(1.25rem, 3vw, 3rem); min-height: 2.75rem; padding-inline: var(--edge); font-size: .75rem; line-height: 1.5; color: var(--ink); mix-blend-mode: difference; }
+:root[data-theme='light'] .screens-bar { color: var(--surface); }
+.screens-bar h2 { margin-right: auto; font-weight: 700; }
+.screens-bar p { display: flex; align-items: center; gap: .6rem; }
+.rec { width: .5rem; height: .5rem; border: 1px solid currentColor; border-radius: 50%; }
+.rec[data-on] { background: currentColor; animation: blink 2.4s steps(1) infinite; }
+
+/* Each row shares its width by the proportions of the pictures, so it is always full and nothing is cropped. */
+.screens-wall { display: grid; gap: var(--gap); border-top: 1px solid var(--line); padding: var(--gap); }
+.screens-row { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.screen { position: relative; flex: var(--ratio) 1 0; aspect-ratio: var(--ratio); overflow: hidden; background: var(--surface); }
+.screen > :is(img, video) { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--glide); }
+/* Faint scan lines and the frame. */
+.screen::before { content: ''; position: absolute; z-index: 1; inset: 0; border: 1px solid var(--line); background: repeating-linear-gradient(transparent 0 2px, rgb(from var(--bg) r g b / .1) 2px 3px); pointer-events: none; }
+.screen::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 30%; border-bottom: 1px solid var(--ink); background: linear-gradient(transparent, rgb(from var(--ink) r g b / .12)); translate: 0 -101%; pointer-events: none; }
+.screen-marks { position: absolute; z-index: 2; inset: .75rem .75rem 2.75rem; opacity: 0; scale: 1.06; transition: opacity var(--quick), scale 420ms var(--glide); --m: linear-gradient(var(--ink) 0 0); --s: 1.25rem 2px; --v: 2px 1.25rem;
+  background: var(--m) 0 0 / var(--s), var(--m) 0 0 / var(--v), var(--m) 100% 0 / var(--s), var(--m) 100% 0 / var(--v), var(--m) 0 100% / var(--s), var(--m) 0 100% / var(--v), var(--m) 100% 100% / var(--s), var(--m) 100% 100% / var(--v); background-repeat: no-repeat; }
+.screen-bar { position: absolute; z-index: 2; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; font-size: .75rem; line-height: 1.4; }
+.screen-bar > span { background: var(--bg); padding: .35rem .65rem; transition: background-color var(--quick), color var(--quick); }
+.screen-bar > .screen-kind { display: flex; align-items: center; gap: .5rem; color: var(--soft); }
+.screen[data-live] .screen-kind::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: var(--ink); }
+.screen:is(:hover, :focus-visible) { z-index: 1; }
+.screen:is(:hover, :focus-visible) .screen-marks { opacity: 1; scale: 1; }
+.screen:is(:hover, :focus-visible) .screen-bar > span { background: var(--ink); color: var(--bg); }
+.screen:is(:hover, :focus-visible)[data-live] .screen-kind::before { background: var(--bg); }
+.screen:focus-visible { outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .screen:is(:hover, :focus-visible) > :is(img, video) { scale: 1.02; }
+  .screen:is(:hover, :focus-visible)::after { animation: scan 1.6s var(--glide) 1; }
+}
+@keyframes scan { to { translate: 0 340%; } }
+@media (max-width: 47.99rem) {
+  .screens-bar { min-height: 4.25rem; align-content: center; column-gap: .75rem; }
+  .screens-bar p:last-child { margin-left: auto; }
+  .screens-row > :nth-child(-n + 2) { flex-basis: 100%; }
+  .screens-row:last-child > :nth-child(2) { flex-basis: 0; }
+  .screens-row:last-child > :nth-child(n + 2) .screen-kind { display: none; }
+  .screen-name { max-width: 100%; }
+}
+@media (max-width: 23.4rem) { .screens-bar { font-size: .6875rem; } }

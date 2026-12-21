@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { WORK } from '../data/work.js';
 import { projectHref } from '../hooks/useProjectRoute.js';
-import Media from './Media.jsx';
-import ProjectArt from './ProjectArt.jsx';
+import Cover from './Cover.jsx';
 import ProjectLinks from './ProjectLinks.jsx';
 
 function Neighbor({ project, label }) {
@@ -13,7 +12,7 @@ function Neighbor({ project, label }) {
     window.location.replace(projectHref(project.slug));
   };
 
-  return <a href={projectHref(project.slug)} onClick={go} className="link">{label}: {project.title}</a>;
+  return <a href={projectHref(project.slug)} onClick={go}><span>{label}</span> {project.title}</a>;
 }
 
 export default function ProjectDetail({ project, onClose }) {
@@ -34,24 +33,29 @@ export default function ProjectDetail({ project, onClose }) {
 
   return (
     <dialog ref={dialog} onClose={onClose} closedby="any" aria-labelledby="project-title" className="detail">
-      <button type="button" autoFocus onClick={() => dialog.current.close()} className="icon-button detail-close" aria-label="Close"><X size={20} aria-hidden="true" /></button>
-      <article key={project.slug}>
-        {project.media && <div className="detail-media"><Media media={project.media} eager /></div>}
-        {project.Art && <div className="detail-media detail-art"><ProjectArt Art={project.Art} canvas={project.canvas} /></div>}
+      <div className="tray-bar">
+        <p>{project.group} <span className="tag">Open</span></p>
+        <button type="button" autoFocus onClick={() => dialog.current.close()}>close <X size={14} aria-hidden="true" /></button>
+      </div>
+      <article key={project.slug} className="detail-grid">
+        <div className="detail-media"><Cover project={project} /></div>
         <div className="detail-body">
-          <h1 id="project-title" className="project-title wide">{project.title}</h1>
-          <p className="lead mt-4">{project.summary}</p>
+          <h1 id="project-title">{project.title}</h1>
+          <p className="detail-summary">{project.summary}</p>
           <ul className="detail-points">
             {project.points.map((point) => <li key={point}>{point}</li>)}
           </ul>
-          <p className="mt-6 text-soft">Built with {project.stack.join(', ')}.</p>
-          <div className="mt-8"><ProjectLinks project={project} /></div>
-          <nav aria-label="Other projects" className="mt-10 flex flex-wrap justify-between gap-x-6 border-t border-line pt-4">
-            <Neighbor project={previous} label="Previous" />
-            <Neighbor project={next} label="Next" />
-          </nav>
+          <dl>
+            <div><dt>Built with</dt><dd>{project.stack.join(', ')}</dd></div>
+            {project.platforms && <div><dt>Runs on</dt><dd>{project.platforms}</dd></div>}
+          </dl>
+          <ProjectLinks project={project} />
         </div>
       </article>
+      <nav aria-label="Other projects" className="detail-nav">
+        <Neighbor project={previous} label="Previous" />
+        <Neighbor project={next} label="Next" />
+      </nav>
     </dialog>
   );
 }

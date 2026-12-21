@@ -1,0 +1,58 @@
+.way { position: relative; height: calc((var(--length) + 1) * 100vh); border-top: 1px solid var(--line); }
+.way-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.way-sky { position: absolute; inset: 0; overflow: clip; }
+.tunnel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 solid var(--line); background: var(--bg); color: var(--grid); scroll-margin-bottom: 2.875rem; }
+@media (max-width: 47.99rem) { .tunnel { scroll-margin-bottom: 4.375rem; } }
+
+/* The words are there twice, printed on the floor above the fold and on the screen below it. */
+.way-pane { position: absolute; left: 0; width: 100%; will-change: transform; }
+/* A real clip, not clip-path: letters below the fold would lean out towards you and widen the page. */
+.way-tilted { bottom: 100%; height: 125svh; overflow: clip; transform-origin: 50% 100%; }
+.way-flat { top: 0; height: 1px; clip-path: inset(0 0 -200vh); }
+.way-pane p {
+  --gap: 2svh;
+  --one: 17.6vw;
+  --rest: calc(103svh - var(--one) - 2 * var(--gap));
+  --three: clamp(var(--one), var(--rest) * .72, 38.6vw);
+  --two: min(var(--rest) - var(--three), 98vw);
+  position: absolute; left: 0; display: grid; width: 100%; gap: var(--gap); justify-items: center; will-change: transform;
+}
+.way-tilted p { bottom: 0; }
+.way-flat p { bottom: 100%; }
+/* Capitals are .8 of the type size tall, so each line is sized by the height of its letters. */
+.way-pane span { height: var(--cap); font: 850 calc(var(--cap) * 1.25)/.8 var(--display); letter-spacing: -.02em; margin-right: -.02em; text-transform: uppercase; white-space: nowrap; }
+.way-pane span:nth-child(1) { --cap: var(--one); }
+.way-pane span:nth-child(2) { --cap: var(--two); }
+.way-pane span:nth-child(3) { --cap: var(--three); }
+
+.dial { --dial: min(20rem, 82vw, 48svh); position: absolute; top: 0; left: 50%; width: var(--dial); height: var(--dial); }
+.dial svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: var(--line); stroke-width: .8; }
+.dial-disc { fill: var(--bg); }
+.dial .dial-ticks { stroke: var(--soft); stroke-width: 5; stroke-dasharray: .5 4.5; }
+.dial #dial-path { stroke: none; }
+.dial text { fill: var(--soft); stroke: none; font: 500 8.6px var(--mono); }
+.dial-count path { stroke-width: 6; stroke: var(--grid); }
+.dial-count [data-lit] { stroke: var(--ink); }
+.dial p { position: absolute; bottom: 20%; left: 0; width: 100%; text-align: center; font-size: .75rem; line-height: 1; color: var(--soft); }
+.dial b { font-weight: 500; color: var(--ink); }
+.thrower { --size: calc(var(--dial) * .4); position: absolute; bottom: calc(33.3% - var(--size) * .05); left: 50%; width: var(--size); height: var(--size); margin-left: calc(var(--size) * -.5); }
+.thrower i { display: block; width: 100%; height: 100%; background: url('../assets/milu-sprites.png') calc(var(--frame, 8) * var(--size) * -1) calc(var(--coat) * var(--size) * -1) / calc(var(--size) * 23) calc(var(--size) * 2); image-rendering: pixelated; }
+[data-pose=crouch] .thrower { --frame: 22; }
+[data-pose=land] .thrower { --frame: 22; }
+[data-pose=throw] .thrower { --frame: 20; translate: 0 -12%; }
+
+.thrown { position: absolute; top: 0; left: 50%; width: clamp(10rem, 26vw, 24rem); border: 1px solid var(--line); background: var(--ink); padding: .35rem .35rem 0; visibility: hidden; will-change: transform; }
+.thrown-face { aspect-ratio: var(--ratio); overflow: hidden; background: var(--bg); }
+.thrown-face img { width: 100%; height: 100%; object-fit: cover; }
+.thrown-face .cover-type { font-size: 3rem; }
+.thrown p { overflow: hidden; padding: .35rem .15rem; font-size: .6875rem; line-height: 1.2; color: var(--bg); white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial-spin { animation: turn 90s linear infinite; }
+  .dial-text { animation: turn 60s linear infinite reverse; }
+  [data-pose=sit] .thrower i { animation: blink-eyes 4s steps(1) infinite; }
+}
+@keyframes turn { to { rotate: 360deg; } }
+
+.way-calm { height: auto; overflow: clip; }
+.way-calm .way-stage { position: relative; }

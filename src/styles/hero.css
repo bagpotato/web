@@ -1,0 +1,29 @@
+.hero { position: relative; display: flex; min-height: calc(100svh - clamp(1.5rem, 8svh, 5rem)); flex-direction: column; justify-content: flex-end; padding-top: var(--nav-h); }
+/* The lines take this colour; Contours.jsx draws every fifth one stronger, as on a relief map. */
+.contours { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--soft); }
+.hero-intro { position: relative; width: min(30rem, 100% - 2 * var(--edge)); margin: auto var(--edge) clamp(2rem, 7svh, 4.5rem); }
+.hero-band { position: relative; border-block: 1px solid var(--line); background: var(--bg); }
+.bits { overflow: clip; font-size: .5625rem; line-height: 1.6rem; color: var(--soft); opacity: .55; white-space: nowrap; }
+.bits p { width: max-content; animation: roles 160s linear infinite; }
+.bits:last-child p { animation-direction: reverse; }
+.bits + h1 { border-block: 1px solid var(--line); }
+.hero h1 { display: flex; align-items: center; justify-content: center; gap: .36em; padding-block: .16em .14em; font: 850 min(9.1vw, 25svh)/.94 var(--display); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+/* The spacing after the last letter would pull each half of the name to the left. */
+.hero h1 span { margin-right: -.02em; }
+.hero-star { width: .4em; flex: none; translate: .02em .02em; }
+@media (max-width: 47.99rem) {
+  .hero-intro { width: auto; margin: auto 0 0; border-top: 1px solid var(--line); background: var(--bg); padding: 1.25rem var(--edge); }
+  .hero-intro + .hero-band { border-top-color: var(--line); }
+}
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  /* Two lines of the same width: the star makes up what the surname lacks. */
+  .hero h1 { flex-wrap: wrap; gap: 0 .17em; padding-block: .14em .14em; font-size: 20.6vw; line-height: .88; }
+  .hero-star { width: .58em; }
+}
+
+/* --zoom and --top repeat ZOOM and TOP in reach.glsl.js, so the title falls in the bar of the window drawn there. */
+.reach { position: relative; height: min(64vw, 104svh, 66rem); overflow: clip; container-type: size; --zoom: 1.5; --top: 40; }
+/* Whole dots only: a fraction of one would beat against the mask that cuts them. */
+.reach .dots { width: round(up, 100%, var(--cell)); height: round(up, 100%, var(--cell)); }
+.reach-title { position: absolute; top: calc(50cqh - var(--top) * 1cqh / var(--zoom)); left: 50%; display: flex; width: calc(100cqh / var(--zoom)); height: calc((var(--top) - 34) * 1cqh / var(--zoom)); translate: -50% 0; align-items: center; justify-content: space-between; padding-inline: .75rem; font-size: .75rem; line-height: 1; color: var(--soft); }
+@media (max-width: 47.99rem) and (orientation: portrait) { .reach { height: 98vw; --zoom: 1.6; --top: 44; } .reach-title { padding-inline: .5rem; font-size: .6875rem; } }

@@ -7,7 +7,7 @@ import orbeStill from '../assets/work/orbe.webp';
 import miluVideo from '../assets/work/milu.mp4';
 import miluStill from '../assets/work/milu.webp';
 
-// The four projects with their own window on the home page. The first one is the hero.
+// The four biggest projects. They open the carousel.
 export const FEATURED = [
   {
     slug: 'starlight',
@@ -67,7 +67,7 @@ export const FEATURED = [
     slug: 'milu',
     repo: 'Milu',
     title: 'Milu',
-    text: 'A pixel cat that lives on the Windows taskbar. It climbs your windows, begs for food and purrs when you pet it. It’s the same cat that is walking around this page.',
+    text: 'A pixel cat that lives on the Windows taskbar. It climbs your windows, begs for food and purrs when you pet it. It’s the same cat that walks along the questions on this page.',
     media: { type: 'video', src: miluVideo, still: miluStill, width: 1480, height: 500, alt: 'Milu walks along the top of a window, drops to the taskbar and scratches its post, next to its bowls and its bed.' },
     platforms: 'Windows 10 and 11.',
     download: { href: 'https://github.com/bagpotato/Milu/releases/latest', label: 'Download Milu' },
