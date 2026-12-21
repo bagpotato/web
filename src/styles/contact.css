@@ -12,6 +12,7 @@
 .contact-links { grid-area: links; justify-self: end; text-align: right; font-size: .75rem; }
 .contact-links a { display: inline-flex; min-height: 1.75rem; align-items: center; text-underline-offset: .3em; }
 .contact-links a:hover { text-decoration: underline; }
+@media (pointer: coarse) { .contact-links a { min-height: 2.75rem; } }
 
 .contact-call, .contact-mail { align-self: end; margin-bottom: 1.25rem; --big: clamp(3rem, min(5.4vw, 13svh), 7rem); }
 .contact-call { grid-area: call; }

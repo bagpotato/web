@@ -11,6 +11,8 @@ const LENGTH = 2.5;
 const WORDS_IN = 0.3;
 const STAND = 1.25;
 const FAR = 0.055;
+// How many pixels the last word hangs over the next section, which leaves that much room above its text.
+const OVER = 22;
 
 const FLIGHT = 0.95;
 const FIRST = -0.5;
@@ -168,7 +170,7 @@ export default function Way() {
       w, h, dpr,
       cell: w / (w < 768 ? 8 : 16),
       words: panes.current[0].firstElementChild.offsetHeight,
-      over: parseFloat(css.scrollMarginBottom),
+      over: OVER,
       line: css.color, crease: css.borderTopColor, bg: css.backgroundColor,
       thrown: -1, pose: ''
     };

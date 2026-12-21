@@ -42,15 +42,18 @@ float paw(vec3 p) {
   for (int i = 0; i < 4; i++) toes = min(toes, ell(p - vec3(toeAt(i), .02), vec3(.1, .083, .1)));
   return min(smin(d, toes, .015), beans(p));
 }
+// Three fingers folded on the palm, and the thumb. They lie on the hand without melting into it, so each keeps its shape.
+float folded(vec3 p) {
+  float d = cap(p, vec3(.415, -.14, .085), vec3(.585, -.135, .08), .066, .064);
+  d = min(d, cap(p, vec3(.435, -.275, .085), vec3(.59, -.27, .08), .064, .062));
+  return min(d, cap(p, vec3(.475, -.4, .075), vec3(.6, -.392, .07), .058, .056));
+}
+float thumb(vec3 p) { return cap(p, vec3(.445, .115, .06), vec3(.69, .015, .06), .06, .078); }
 float hand(vec3 p) {
-  float d = box(p - vec3(.61, -.2, 0.), vec3(.22, .265, .1), .09);
-  d = smin(d, cap(p, vec3(.067, 0., .02), vec3(.52, 0., .01), .067, .072), .02);
-  float curled = cap(p, vec3(.345, -.143, .05), vec3(.52, -.143, .03), .068, .066);
-  curled = min(curled, cap(p, vec3(.37, -.28, .05), vec3(.54, -.28, .03), .066, .064));
-  curled = min(curled, cap(p, vec3(.42, -.405, .04), vec3(.56, -.4, .02), .06, .06));
-  d = smin(d, curled, .012);
-  d = smin(d, cap(p, vec3(.45, .125, .04), vec3(.66, -.02, .02), .06, .08), .025);
+  float d = box(p - vec3(.645, -.19, 0.), vec3(.2, .25, .1), .09);
+  d = smin(d, cap(p, vec3(.067, 0., .02), vec3(.56, 0., .01), .067, .072), .02);
   d = smin(d, cap(p, vec3(.76, -.18, 0.), vec3(.9, -.17, 0.), .18, .16), .1);
+  d = min(smin(d, thumb(p), .02), folded(p));
   d = min(d, box(p - vec3(.945, -.17, 0.), vec3(.062, .235, .21), .03));
   return min(d, cap(p, vec3(1.12, -.17, 0.), vec3(3.4, -.17, 0.), .185, .3));
 }
@@ -65,10 +68,10 @@ float frame(vec3 p) {
 }
 float map(vec3 p) { return min(p.x < 0. ? paw(toPaw(p)) : hand(toHand(p)), frame(p)); }
 
-// The short lines that part the fingers of a link pointer, drawn on the palm.
-float folds(vec2 q) {
-  float d = min(abs(q.y + .072), min(abs(q.y + .212), abs(q.y + .344)));
-  return smoothstep(.006, .014, d + .1 * step(q.x, .4) + .1 * step(.62, q.x));
+// The dark line round the folded fingers and under the thumb.
+float outline(vec3 q) {
+  float d = min(folded(q), thumb(q) + .2 * smoothstep(.56, .66, q.x) + .2 * smoothstep(.03, .08, q.y));
+  return d < .003 ? 1. : smoothstep(.012, .024, d);
 }
 // The shared renderer multiplies its own light by this, so dividing by that light leaves ours.
 float tone(vec3 p, vec3 n) {
@@ -83,7 +86,7 @@ float tone(vec3 p, vec3 n) {
     else ink = mix(1., .16, smoothstep(.2, .5, sin(q.x * 19. + sin(q.y * 12.) * .9)) * smoothstep(-.5, -.56, q.x));
   } else {
     vec3 q = toHand(p);
-    ink = q.x > 1.04 ? .2 + .3 * step(.5, fract((q.x + q.y) * 7.)) : mix(.1, 1., folds(q.xy));
+    ink = q.x > 1.04 ? .2 + .3 * step(.5, fract((q.x + q.y) * 7.)) : mix(.06, 1., outline(q));
   }
   float side = 1. - max(n.z, 0.);
   float fill = .16 * max(dot(n, normalize(vec3(.2, -.55, .8))), 0.) * (1. - L);

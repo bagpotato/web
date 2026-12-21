@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import useScrollScene from '../hooks/useScrollScene.js';
 
 const STEP = 0.14; // depth of one tile, as a part of the distance from the eye to the back wall
 const COLUMNS = 8;
@@ -110,15 +109,30 @@ export default function Room({ box, wall, light, paint }) {
     ctx.globalAlpha = 1;
   };
 
-  useScrollScene(box, () => paint.current(), { ease: 1 });
   useEffect(() => {
+    let raf = 0;
     rows.current = [...wall.current.querySelectorAll('.cabinet-row')];
+    const draw = () => {
+      raf = 0;
+      const r = box.current.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) paint.current();
+    };
+    const request = () => {
+      raf ||= requestAnimationFrame(draw);
+    };
     paint.current();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
     // Opening a drawer makes the room taller.
     const ro = new ResizeObserver(() => paint.current());
     ro.observe(wall.current);
-    return () => ro.disconnect();
-  }, [light, wall, paint]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', request);
+      window.removeEventListener('resize', request);
+      ro.disconnect();
+    };
+  }, [light, box, wall, paint]);
 
   return <div className="room-walls" aria-hidden="true"><canvas ref={ref} /></div>;
 }

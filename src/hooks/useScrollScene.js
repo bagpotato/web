@@ -33,8 +33,9 @@ export default function useScrollScene(ref, draw, { ease = 0.16 } = {}) {
       if (near && !raf) raf = requestAnimationFrame(frame);
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      near = entry.isIntersecting;
+    // Only the last entry counts: after a jump, several arrive together.
+    const io = new IntersectionObserver((entries) => {
+      near = entries.at(-1).isIntersecting;
       if (near) request();
       else top = null;
     }, { rootMargin: '50% 0px' });

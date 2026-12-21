@@ -35,12 +35,12 @@
 .drawer:focus-visible { outline: 0; }
 .drawer:focus-visible .drawer-face { outline: 2px solid var(--ink); outline-offset: 3px; }
 .drawer:is(:focus-visible, [aria-expanded='true']) { z-index: 2; }
-.drawer[aria-expanded='true'] .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .75rem 1.5rem var(--bg); }
+.drawer[aria-expanded='true'] .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .375rem .5rem -.25rem var(--bg); }
 .drawer[aria-expanded='true'] .drawer-handle { scale: 1.5 1; border-color: var(--ink); background: var(--ink); }
 .cabinet:has(.drawer[aria-expanded='true']) .drawer:not([aria-expanded='true'], :hover, :focus-visible) .drawer-face { color: var(--soft); }
 @media (hover: hover) {
   .drawer:hover { z-index: 3; }
-  .drawer:hover .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .75rem 1.5rem var(--bg); }
+  .drawer:hover .drawer-face { scale: 1.035; border-color: var(--ink); box-shadow: 0 .375rem .5rem -.25rem var(--bg); }
   .drawer:hover .drawer-handle { scale: 1.5 1; border-color: var(--ink); }
   .cabinet:has(.drawer:hover) .drawer:not([aria-expanded='true'], :hover, :focus-visible) .drawer-face { color: var(--soft); }
 }
@@ -101,6 +101,7 @@
   .drawer:not(.drawer-big) .drawer-title { font-size: clamp(1.4375rem, 8cqi, 2.25rem); }
   .tray-text { border-top: 1px solid var(--line); }
 }
+@media (max-width: 22.5rem) { .tray-stage ul li { grid-template-columns: 1fr; gap: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .drawer-face { transition: scale 360ms var(--glide), color 240ms ease-out, border-color var(--quick); }
   .drawer-handle { transition: scale 360ms var(--glide), background-color var(--quick); }

@@ -16,7 +16,7 @@ export default function Preloader() {
     }
     const skip = () => setPlaying(false);
     // The last curtain ends the opening. The timer is only there in case that event never comes.
-    const timer = setTimeout(skip, 1750);
+    const timer = setTimeout(skip, 1650);
     SKIP.forEach((type) => window.addEventListener(type, skip, { passive: true }));
     return () => {
       clearTimeout(timer);

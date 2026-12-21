@@ -10,6 +10,19 @@ import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const [user, domain] = LINKS.mail.split('@');
 
+// For browsers that refuse the clipboard permission: copies from a hidden field, the old way.
+const copyByHand = (text) => {
+  const back = document.activeElement;
+  const field = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+  field.style.cssText = 'position: fixed; top: 0; opacity: 0';
+  document.body.append(field);
+  field.select();
+  const done = document.execCommand('copy');
+  field.remove();
+  back?.focus({ preventScroll: true });
+  return done;
+};
+
 function CopyAddress() {
   const [note, setNote] = useState('');
 
@@ -19,7 +32,15 @@ function CopyAddress() {
     return () => clearTimeout(id);
   }, [note]);
 
-  const copy = () => navigator.clipboard.writeText(LINKS.mail).then(() => setNote('Copied'), () => setNote('Copy failed'));
+  const copy = async () => {
+    let done = true;
+    try {
+      await navigator.clipboard.writeText(LINKS.mail);
+    } catch {
+      done = copyByHand(LINKS.mail);
+    }
+    setNote(done ? 'Copied' : 'Could not copy');
+  };
 
   return (
     <p className="contact-copy">

@@ -12,8 +12,8 @@ function Clip({ media, play }) {
       el.pause();
       return undefined;
     }
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) el.play().catch(() => {});
+    const io = new IntersectionObserver((entries) => {
+      if (entries.at(-1).isIntersecting) el.play().catch(() => {});
       else el.pause();
     }, { threshold: 0.2 });
     io.observe(el);

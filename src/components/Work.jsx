@@ -54,6 +54,7 @@ export default function Work({ light }) {
   const progress = useRef(0);
   const scene = useRef({ width: 0, vw: 0, position: 0, lean: 0, last: null });
   const [index, setIndex] = useState(0);
+  const [near, setNear] = useState(false);
   const narrow = useNarrow();
   const flat = useReducedMotion();
 
@@ -78,7 +79,7 @@ export default function Work({ light }) {
 
     const rest = Math.min(w * 1.62, vw * 0.5 + w * 0.12) / Math.sin(SIDE * RAD);
     const radius = mix(rest, w * 2.65, open);
-    const back = radius + w * (0.55 * Math.abs(swing) + 1.5 * open + 1.2 * away) + (narrow ? w * 1.6 * open : 0);
+    const back = radius + w * (0.55 * Math.abs(swing) + 1.5 * open + 1.2 * away) + open * (narrow ? w * 1.6 : Math.max(0, 900 - vh) * 1.3);
     const tip = -(30 * open + 7 * swing);
     const y = w * (0.1 * swing - 0.3 * open + 0.6 * arrive - 0.1 * leave);
     const sin = Math.sin(tip * RAD);
@@ -94,15 +95,15 @@ export default function Work({ light }) {
       const seen = Math.max(1 - smooth((Math.abs(a) - 78) / 20), smooth(open * 2.5));
       el.style.transform = `perspective(${FOV}px) translate3d(0, ${y.toFixed(1)}px, ${(-back).toFixed(1)}px) rotateZ(${s.lean.toFixed(2)}deg) rotateX(${tip.toFixed(2)}deg) rotateY(${a.toFixed(2)}deg) translateZ(${radius.toFixed(1)}px)`;
       el.style.opacity = seen.toFixed(2);
-      el.style.visibility = seen < 0.01 ? 'hidden' : '';
+      el.style.pointerEvents = seen < 0.5 ? 'none' : '';
       // The potato sits at 10, in the middle of the ring.
       el.style.zIndex = 10 + Math.round(depth * 9) + (depth > 0 ? 1 : -1);
       el.toggleAttribute('data-back', facing < 0);
     });
 
-    // The potato swings the other way, so it always shows next to the front card.
+    // The potato swings the other way, so it always shows next to the front card; on a phone it rises above it.
     const drift = Math.cos(position * Math.PI) * (1 - open);
-    potato.current.style.transform = `translate3d(${(drift * w * 0.3).toFixed(1)}px, ${(y * 0.6 - (1 - open) * w * 0.12).toFixed(1)}px, 0)`;
+    potato.current.style.transform = `translate3d(${(narrow ? (1 - open) * w * 0.3 + drift * w * 0.12 : drift * w * 0.3).toFixed(1)}px, ${(y * 0.6 - (1 - open) * w * (narrow ? 0.66 : 0.12)).toFixed(1)}px, 0)`;
     // Two numbers in one uniform: how open the ring is, and the scroll after the decimal point.
     progress.current = Math.round(open * 200) + clamp(pinned * 0.8 + arrive * -0.1 + 0.1 + leave * 0.09);
     setIndex(Math.round(position));
@@ -128,11 +129,16 @@ export default function Work({ light }) {
     return () => ro.disconnect();
   }, [flat]);
 
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => setNear(entries.at(-1).isIntersecting));
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
+
   const goTo = (i, behavior = 'smooth') => {
     const to = clamp(i, 0, LAST);
     if (flat) {
       cards.current[to].scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'center' });
-      setIndex(to);
       return;
     }
     const el = box.current;
@@ -140,12 +146,22 @@ export default function Work({ light }) {
     window.scrollTo({ top: start + STOPS[to] * (el.offsetHeight - window.innerHeight), behavior });
   };
 
+  // The strip shows several cards at once, so its arrows move it by one card and its count follows the scroll.
+  const step = (by) => {
+    if (flat) cards.current[0].parentElement.scrollBy({ left: by * (cards.current[1].offsetLeft - cards.current[0].offsetLeft), behavior: 'instant' });
+    else goTo(index + by);
+  };
+  const onStrip = (e) => {
+    const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget;
+    setIndex(Math.round((scrollLeft / (scrollWidth - clientWidth)) * LAST));
+  };
+
   const onKeyDown = (e) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!by || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const from = cards.current.findIndex((el) => el.contains(e.target));
-    if (from < 0) goTo(index + by);
+    if (from < 0) step(by);
     else cards.current[clamp(from + by, 0, LAST)].firstElementChild.focus({ preventScroll: true });
   };
   const current = WORK[index];
@@ -156,12 +172,12 @@ export default function Work({ light }) {
         <div className="work-wall" aria-hidden="true">{CELLS.map(([c, r]) => <i key={`${c} ${r}`} style={{ '--c': c, '--r': r }} />)}</div>
         <h2 id="work-title" className="work-title">Work</h2>
         <div ref={potato} className="potato"><Dots scene="potato" progress={progress} cell={narrow ? 2 : 3} light={light} /></div>
-        <ul className="drum">
+        <ul className="drum" onScroll={flat ? onStrip : undefined}>
           {WORK.map((p, i) => (
             <li key={p.slug} ref={(el) => { cards.current[i] = el; }}>
               {/* A click also focuses the card, but only the keyboard or a closed project should turn the ring. */}
               <a href={projectHref(p.slug)} className="card" data-slug={p.slug} onFocus={(e) => { if (!e.target.matches(':active')) goTo(i, 'instant'); }}>
-                <span className="card-cover"><Cover project={p} card play={Math.abs(i - index) <= 1} /></span>
+                <span className="card-cover"><Cover project={p} card play={near && Math.abs(i - index) <= 1} /></span>
                 <span className="card-name">{p.title}</span>
                 <span className="card-group">{p.group}</span>
                 <span className="card-text">{p.text}</span>
@@ -170,8 +186,8 @@ export default function Work({ light }) {
           ))}
         </ul>
         <div className="work-foot">
-          <button type="button" className="round work-prev" onClick={() => goTo(index - 1)} aria-disabled={index === 0} aria-label="Previous project"><ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" /></button>
-          <button type="button" className="round work-next" onClick={() => goTo(index + 1)} aria-disabled={index === LAST} aria-label="Next project"><ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></button>
+          <button type="button" className="round work-prev" onClick={() => step(-1)} aria-disabled={index === 0} aria-label="Previous project"><ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" /></button>
+          <button type="button" className="round work-next" onClick={() => step(1)} aria-disabled={index === LAST} aria-label="Next project"><ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></button>
           <div className="work-count" aria-hidden="true">
             <span>{index + 1} / {COUNT}</span>
             <span className="work-ruler">{WORK.map((p, i) => <i key={p.slug} data-on={i === index || undefined} />)}</span>

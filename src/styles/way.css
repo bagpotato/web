@@ -1,8 +1,7 @@
 .way { position: relative; height: calc((var(--length) + 1) * 100vh); border-top: 1px solid var(--line); }
 .way-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
 .way-sky { position: absolute; inset: 0; overflow: clip; }
-.tunnel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 solid var(--line); background: var(--bg); color: var(--grid); scroll-margin-bottom: 2.875rem; }
-@media (max-width: 47.99rem) { .tunnel { scroll-margin-bottom: 4.375rem; } }
+.tunnel { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 solid var(--line); background: var(--bg); color: var(--grid); }
 
 /* The words are there twice, printed on the floor above the fold and on the screen below it. */
 .way-pane { position: absolute; left: 0; width: 100%; will-change: transform; }
@@ -12,7 +11,7 @@
 .way-pane p {
   --gap: 2svh;
   --one: 17.6vw;
-  --rest: calc(103svh - var(--one) - 2 * var(--gap));
+  --rest: calc(100svh - var(--one) - 2 * var(--gap));
   --three: clamp(var(--one), var(--rest) * .72, 38.6vw);
   --two: min(var(--rest) - var(--three), 98vw);
   position: absolute; left: 0; display: grid; width: 100%; gap: var(--gap); justify-items: center; will-change: transform;

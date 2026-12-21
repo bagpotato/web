@@ -22,8 +22,9 @@
 }
 
 /* --zoom and --top repeat ZOOM and TOP in reach.glsl.js, so the title falls in the bar of the window drawn there. */
-.reach { position: relative; height: min(64vw, 104svh, 66rem); overflow: clip; container-type: size; --zoom: 1.5; --top: 40; }
+/* The empty top of the drawing slides under the name, so the bar of the window shows at the foot of the first screen. */
+.reach { --h: min(64vw, 104svh, 66rem); position: relative; height: var(--h); margin-top: calc(var(--h) * (var(--top) / var(--zoom) - 50) / 100 + clamp(.75rem, 2.8svh, 1.75rem)); overflow: clip; pointer-events: none; container-type: size; --zoom: 1.5; --top: 40; }
 /* Whole dots only: a fraction of one would beat against the mask that cuts them. */
 .reach .dots { width: round(up, 100%, var(--cell)); height: round(up, 100%, var(--cell)); }
 .reach-title { position: absolute; top: calc(50cqh - var(--top) * 1cqh / var(--zoom)); left: 50%; display: flex; width: calc(100cqh / var(--zoom)); height: calc((var(--top) - 34) * 1cqh / var(--zoom)); translate: -50% 0; align-items: center; justify-content: space-between; padding-inline: .75rem; font-size: .75rem; line-height: 1; color: var(--soft); }
-@media (max-width: 47.99rem) and (orientation: portrait) { .reach { height: 98vw; --zoom: 1.6; --top: 44; } .reach-title { padding-inline: .5rem; font-size: .6875rem; } }
+@media (max-width: 47.99rem) and (orientation: portrait) { .reach { --h: 98vw; --zoom: 1.6; --top: 44; } .reach-title { padding-inline: .5rem; font-size: .6875rem; } }

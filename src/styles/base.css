@@ -65,7 +65,9 @@
 .tag { margin-left: .5rem; border: 1px solid currentColor; padding: .1rem .4rem; font-size: .6875rem; }
 
 /* Every dot drawing: one canvas pixel per dot, with a thin gap cut between dots. */
-.dots { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); image-rendering: pixelated; pointer-events: none; --gap: calc(var(--cell) * .24); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cell) - var(--gap)), transparent 0 var(--cell)), repeating-linear-gradient(#000 0 calc(var(--cell) - var(--gap)), transparent 0 var(--cell)); mask-composite: intersect; }
+.dots { position: absolute; inset: 0; width: 100%; height: 100%; width: round(up, 100%, var(--cell)); height: round(up, 100%, var(--cell)); color: var(--ink); image-rendering: pixelated; pointer-events: none; --gap: calc(var(--cell) * .24); mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cell) - var(--gap)), transparent 0 var(--cell)), repeating-linear-gradient(#000 0 calc(var(--cell) - var(--gap)), transparent 0 var(--cell)); mask-composite: intersect; }
+canvas.dots { transition: opacity 600ms ease-out; }
+canvas.dots:not([data-ready]) { opacity: 0; }
 
 /* Pictures when there is no picture: a line drawing or the name itself. */
 .cover-art { width: 100%; height: 100%; display: grid; place-items: center; background: var(--surface); padding: 1.5rem; }

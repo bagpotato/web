@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { S } from '../../data/styles.js';
 
 const SHIELD = 'M150 22 L262 60 V178 C262 256 216 308 150 340 C84 308 38 256 38 178 V60 Z';
@@ -10,12 +11,14 @@ const CHECKS = [
 
 // A shield with the audit inside: a line reads down the list and one check stays flagged.
 export default function ArtNet() {
+  // The drawing can be on the page twice: in its card and in its details.
+  const shield = useId();
   return (
     <g {...S}>
-      <clipPath id="net-shield"><path d={SHIELD} /></clipPath>
+      <clipPath id={shield}><path d={SHIELD} /></clipPath>
       <path d={SHIELD} fill="var(--bg)" />
       <path d="M150 34 L251 68 V178 C251 249 209 297 150 327 C91 297 49 249 49 178 V68 Z" opacity=".4" />
-      <g clipPath="url(#net-shield)">
+      <g clipPath={`url(#${shield})`}>
         <path d="M38 82 H262 M38 264 H262" opacity=".55" />
         <path d="M60 360 L156 264 M84 360 L180 264 M108 360 L204 264 M132 360 L228 264 M156 360 L252 264 M36 360 L132 264 M12 360 L108 264" opacity=".3" />
         {CHECKS.map(({ y, name, ok }) => (

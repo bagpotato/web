@@ -10,7 +10,7 @@ export function watchRendering(el, onChange) {
     el.addEventListener('contentvisibilityautostatechange', handle);
     return () => el.removeEventListener('contentvisibilityautostatechange', handle);
   }
-  const io = new IntersectionObserver(([e]) => onChange(e.isIntersecting), { rootMargin: '200px' });
+  const io = new IntersectionObserver((entries) => onChange(entries.at(-1).isIntersecting), { rootMargin: '200px' });
   io.observe(el);
   return () => io.disconnect();
 }

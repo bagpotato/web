@@ -1,9 +1,5 @@
-const ARM = 'M50 50C41 45 48 24 50 6C52 24 59 45 50 50Z';
+const STAR = 'M50 2C51 42 58 49 98 50C58 51 51 58 50 98C49 58 42 51 2 50C42 49 49 42 50 2Z';
 
 export default function Star({ className = '', armClass }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} fill="currentColor" aria-hidden="true">
-      {[0, 90, 180, 270].map((deg) => <path key={deg} d={ARM} pathLength="1" className={armClass} transform={`rotate(${deg} 50 50)`} />)}
-    </svg>
-  );
+  return <svg viewBox="0 0 100 100" className={className} fill="currentColor" aria-hidden="true"><path d={STAR} pathLength="1" className={armClass} /></svg>;
 }

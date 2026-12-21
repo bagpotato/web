@@ -23,9 +23,17 @@ float hash(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y
 `;
 
 const TAIL = `
+// Four samples in a loop, with an exit that is never taken. Written out in full, or in a loop the compiler can
+// unroll, Windows needs several times longer to prepare the program.
 vec3 normal(vec3 p) {
-  vec2 e = vec2(.002, 0.);
-  return normalize(vec3(map(p + e.xyy) - map(p - e.xyy), map(p + e.yxy) - map(p - e.yxy), map(p + e.yyx) - map(p - e.yyx)));
+  vec3 n = vec3(0.);
+  for (int i = 0; i < 4; i++) {
+    float k = float(i);
+    if (k > T + 9.) break;
+    vec3 e = vec3(k == 0. || k == 3. ? 1. : -1., k > 1. ? 1. : -1., k == 1. || k == 3. ? 1. : -1.);
+    n += e * map(p + e * .0015);
+  }
+  return normalize(n);
 }
 float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
 float bayer4(vec2 a) { return bayer2(.5 * a) * .25 + bayer2(a); }
