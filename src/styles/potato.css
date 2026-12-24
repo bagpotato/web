@@ -1,0 +1,28 @@
+/* The name stands on the ground. The potato takes the place of its last letter. */
+.tater { position: relative; height: 230vh; border-top: 1px solid var(--line); }
+.tater-stage { --em: min(32.5vw, 47svh); --soil: clamp(3.5rem, 11svh, 7rem); --left: calc(50% - var(--em) * 1.4); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.tater-bag, .tater-word { position: absolute; left: var(--left); font: 850 var(--em)/.72 var(--display); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+/* The line box ends a little below the letters, hence the .022em that lifts them onto the ground. */
+.tater-bag { bottom: calc(var(--soil) + var(--em) * .742); }
+.tater-bag span { display: block; margin-bottom: .11em; }
+.tater-word { bottom: calc(var(--soil) + var(--em) * .022); --filled: 0%; }
+.tater-word i { font-style: normal; visibility: hidden; }
+.tater-line { color: transparent; -webkit-text-stroke: 1px var(--soft); }
+.tater-fill { position: absolute; inset: 0 auto auto 0; width: 100%; clip-path: inset(-10% calc(100% - var(--filled)) -10% -5%); }
+.tater-text { position: absolute; bottom: calc(var(--soil) + var(--em) * 1.55); left: calc(var(--left) + var(--em) * 1.5); width: min(24rem, 46vw - 2rem); translate: 0 100%; font: 450 clamp(1.125rem, 1.7vw, 1.5rem)/1.4 var(--serif); text-wrap: balance; }
+.tater-ball { position: absolute; z-index: 2; bottom: calc(var(--soil) - var(--em) * .022); left: 0; width: calc(var(--em) * 1.02); aspect-ratio: 1; will-change: transform; pointer-events: none; }
+.dots-back { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--bg); }
+.tater-ground { position: absolute; z-index: 3; inset: auto 0 0; height: var(--soil); border-top: 1px solid var(--ink); background: var(--hatch), var(--bg); }
+@media (max-width: 47.99rem) {
+  .tater { height: 200vh; }
+  .tater-stage { --em: min(66vw, 27svh); --soil: 9svh; --left: var(--edge); }
+  .tater-text { bottom: calc(var(--soil) + var(--em) * 2.4 + 1.75rem); left: var(--edge); width: auto; margin-right: var(--edge); translate: none; }
+}
+
+/* Reduced motion: the finished name, without the long scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .tater { height: auto; }
+  .tater-stage { position: relative; }
+}
+/* An upright tablet has height to spare: more ground, so the name sits near the middle. */
+@media (min-width: 48rem) and (max-aspect-ratio: 4 / 5) { .tater-stage { --soil: 26svh; } }

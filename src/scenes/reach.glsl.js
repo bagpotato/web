@@ -1,98 +1,76 @@
-// A cat's paw and the browser's link pointer, reaching for each other through a window.
-// The view is flat and nothing crosses the middle, so each half of the screen only measures its own arm.
+// A cat's arm and a person's arm come out of two windows and meet in the gap between them.
+// Both were modelled and rendered in Blender (see tools/reach). Each atlas holds nine frames, 3 x 3, from relaxed to
+// stretched out, three times over: the normal's x, the normal's y and how light the surface is. So the picture
+// only knows the shape, and the light is worked out here: it follows the pointer.
+import paw from '../assets/reach/paw.webp';
+import hand from '../assets/reach/hand.webp';
+
+export const images = { A: paw, B: hand };
+
 export default `
-#define TALL (R.x < R.y * 1.2)
-#define ZOOM (TALL ? 1.6 : 1.5)
-#define TOP (TALL ? .44 : .4)
-#define STEP .85
-float ease() { return 1. - (1. - P) * (1. - P); }
-float gap() { return mix(.5, .004, ease()); }
+uniform sampler2D A;
+uniform sampler2D B;
+#define SIZE vec2(420., 252.)
+// Same numbers as in hero.css, where the titles of the windows are placed.
+#define S (R.x < R.y * 1.2 ? .68 : 1.)
+#define MILU vec4(-.7, -.25, -.2, .23)
+#define YOU vec4(.2, -.19, .7, .31)
+#define BAR .058
+vec3 cell(sampler2D s, vec2 q, float f) {
+  vec2 at = (vec2(mod(f, 3.), floor(f / 3.)) + clamp(vec2(q.x, 1. - q.y), 1. / SIZE, 1. - 1. / SIZE)) / 3.;
+  return vec3(texture2D(s, vec2(at.x, at.y / 3.)).r, texture2D(s, vec2(at.x, (at.y + 1.) / 3.)).r, texture2D(s, vec2(at.x, (at.y + 2.) / 3.)).r);
+}
+// Normal x, normal y and lightness; the last one is negative where there is nothing.
+vec3 arm(sampler2D s, vec2 q, float f) {
+  if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec3(0., 0., -1.);
+  vec3 v = mix(cell(s, q, floor(f)), cell(s, q, min(floor(f) + 1., 8.)), fract(f));
+  return vec3(v.xy * 2. - 1., (v.z - .2) / .8);
+}
+float light(vec3 v) {
+  vec3 n = vec3(v.xy, sqrt(max(0., 1. - dot(v.xy, v.xy))));
+  float key = max(dot(n, normalize(vec3(-.25 + .8 * M.x, .6 + .45 * M.y, .75))), 0.);
+  float ink = max(v.z, 0.);
+  // On black the edges catch light from behind; on paper they are drawn in ink.
+  float dark = (.07 + 1.05 * pow(key, 1.3)) * ink + .55 * pow(1. - n.z, 2.2) * ink;
+  float paper = 1. - (.08 + 1. * pow(key, 1.7)) * mix(.25, 1., ink) * smoothstep(.12, .5, n.z);
+  return mix(dark, paper, L);
+}
+// The outline of a window, one dot thick, and a loose screen of dots inside it. 0 to 1.
+float window(vec2 p, vec4 w, float d) {
+  vec4 r = floor(w * S / d) * d;
+  if (p.x < r.x || p.y < r.y || p.x > r.z + d || p.y > r.w + d) return 0.;
+  if (p.x < r.x + d || p.y < r.y + d || p.x > r.z || p.y > r.w) return 1.;
+  float bar = r.w - floor(BAR * S / d) * d;
+  return p.y > bar ? 0. : p.y > bar - d ? 1. : .07;
+}
+float star(vec2 p, float r) { p = abs(p) / r; return step(sqrt(p.x) + sqrt(p.y), 1.); }
 
-vec3 toPaw(vec3 p) {
-  p -= vec3(-gap(), .05 + .012 * sin(T * .9) + .02 * M.y, 0.);
-  p.xy = rot(.12 - .16 * (1. - ease()) + .015 * sin(T * .7)) * p.xy;
-  return p;
-}
-vec3 toHand(vec3 p) {
-  p -= vec3(gap(), .09 - .012 * sin(T * .8 + 1.) + .045 * M.y, 0.);
-  p.xy = rot(.1 + .14 * (1. - ease())) * p.xy;
-  return p;
-}
-// Where each toe is, 0 to 3 from the bottom one. They open as the paw arrives, and one leads.
-vec2 toeAt(int i) {
-  float open = 1. + .1 * smoothstep(.55, 1., P);
-  if (i == 0) return vec2(-.205, -.2 * open);
-  if (i == 1) return vec2(-.122, -.08 * open);
-  if (i == 2) return vec2(-.095, .074 * open);
-  return vec2(-.2, .204 * open);
-}
-float beans(vec3 p) {
-  float d = 9.;
-  for (int i = 0; i < 4; i++) d = min(d, ell(p - vec3(toeAt(i) - vec2(.004, 0.), .1), vec3(.046, .036, .03)));
-  float pad = ell(p - vec3(-.315, 0., .14), vec3(.058, .075, .035));
-  pad = smin(pad, ell(p - vec3(-.37, .07, .13), vec3(.048, .046, .035)), .03);
-  pad = smin(pad, ell(p - vec3(-.37, -.07, .13), vec3(.048, .046, .035)), .03);
-  return min(d, pad);
-}
-float paw(vec3 p) {
-  float d = cap(p, vec3(-.48, 0., 0.), vec3(-1.05, -.08, -.02), .118, .128);
-  d = smin(d, cap(p, vec3(-1.05, -.08, -.02), vec3(-2.6, -.86, -.1), .128, .26), .16);
-  d = smin(d, ell(p - vec3(-.33, 0., 0.), vec3(.21, .25, .15)), .12);
-  float toes = 9.;
-  for (int i = 0; i < 4; i++) toes = min(toes, ell(p - vec3(toeAt(i), .02), vec3(.1, .083, .1)));
-  return min(smin(d, toes, .015), beans(p));
-}
-// Three fingers folded on the palm, and the thumb. They lie on the hand without melting into it, so each keeps its shape.
-float folded(vec3 p) {
-  float d = cap(p, vec3(.415, -.14, .085), vec3(.585, -.135, .08), .066, .064);
-  d = min(d, cap(p, vec3(.435, -.275, .085), vec3(.59, -.27, .08), .064, .062));
-  return min(d, cap(p, vec3(.475, -.4, .075), vec3(.6, -.392, .07), .058, .056));
-}
-float thumb(vec3 p) { return cap(p, vec3(.445, .115, .06), vec3(.69, .015, .06), .06, .078); }
-float hand(vec3 p) {
-  float d = box(p - vec3(.645, -.19, 0.), vec3(.2, .25, .1), .09);
-  d = smin(d, cap(p, vec3(.067, 0., .02), vec3(.56, 0., .01), .067, .072), .02);
-  d = smin(d, cap(p, vec3(.76, -.18, 0.), vec3(.9, -.17, 0.), .18, .16), .1);
-  d = min(smin(d, thumb(p), .02), folded(p));
-  d = min(d, box(p - vec3(.945, -.17, 0.), vec3(.062, .235, .21), .03));
-  return min(d, cap(p, vec3(1.12, -.17, 0.), vec3(3.4, -.17, 0.), .185, .3));
-}
-// The outline of a window, one dot thick, standing behind both. Its lines are moved to the nearest row of dots.
-vec2 snap(vec2 v) { float dot1 = ZOOM / R.y; return (floor(v / dot1 + .5 * R) + .5 - .5 * R) * dot1; }
-float frame(vec3 p) {
-  vec2 a = snap(vec2(-.5, -TOP)), b = snap(vec2(.5, TOP));
-  vec2 q = abs(p.xy - .5 * (a + b)) - .5 * (b - a);
-  float d = abs(max(q.x, q.y));
-  if (q.x < 0.) d = min(d, abs(p.y - snap(vec2(.34)).y));
-  return max(d - .5 * ZOOM / R.y + .002, abs(p.z + .1) - .02);
-}
-float map(vec3 p) { return min(p.x < 0. ? paw(toPaw(p)) : hand(toHand(p)), frame(p)); }
+void main() {
+  float d = 1. / R.y;
+  vec2 p = (floor(gl_FragCoord.xy) + .5 - floor(.5 * R)) * d;
+  float ease = 1. - (1. - P) * (1. - P);
+  float gap = S * mix(.2, .034, ease);
+  // The last stretch opens the toes and the finger. While they wait, both breathe a little.
+  float f = 8. * smoothstep(.1, 1., P) - .7 * P * (.5 + .5 * sin(T * 1.1));
+  float lum = max(window(p, MILU, d), window(p, YOU, d));
 
-// The dark line round the folded fingers and under the thumb.
-float outline(vec3 q) {
-  float d = min(folded(q), thumb(q) + .2 * smoothstep(.56, .66, q.x) + .2 * smoothstep(.03, .08, q.y));
-  return d < .003 ? 1. : smoothstep(.012, .024, d);
-}
-// The shared renderer multiplies its own light by this, so dividing by that light leaves ours.
-float tone(vec3 p, vec3 n) {
-  float shared = .07 + .8 * max(dot(n, normalize(vec3(-.45, .75, .55))), 0.) + .3 * pow(1. - max(n.z, 0.), 3.);
-  if (frame(p) < .004) return (1.1 - L * 1.1) / shared;
-  float key = max(dot(n, normalize(vec3(-.25, .6, .75))), 0.);
-  float crease = clamp(map(p + n * .06) / .06, 0., 1.);
-  float ink = 1.;
-  if (p.x < 0.) {
-    vec3 q = toPaw(p);
-    if (beans(q) < .004) { ink = .16 + .4 * smoothstep(.94, 1., key); crease = 1.; }
-    else ink = mix(1., .16, smoothstep(.2, .5, sin(q.x * 19. + sin(q.y * 12.) * .9)) * smoothstep(-.5, -.56, q.x));
-  } else {
-    vec3 q = toHand(p);
-    ink = q.x > 1.04 ? .2 + .3 * step(.5, fract((q.x + q.y) * 7.)) : mix(.06, 1., outline(q));
+  vec2 a = p - vec2(-gap, .012 * sin(T * .9) * S + .015 * M.y);
+  a = rot(-.04 + .1 * (1. - ease)) * a;
+  vec3 v = p.x > MILU.x * S + d ? arm(A, a / (.84 * S * vec2(1., .6)) + vec2(.965, .6), f) : vec3(-1.);
+  if (v.z > -.12) lum = light(v);
+
+  vec2 b = p - vec2(gap, -.012 * sin(T * .8 + 1.) * S + .025 * M.y);
+  b = rot(-.13 - .16 * (1. - ease)) * b;
+  b.x = -b.x;
+  v = p.x < YOU.z * S ? arm(B, b / (.98 * S * vec2(1., .6)) + vec2(.88, .42), f) : vec3(-1.);
+  if (v.z > -.12) lum = light(vec3(-v.x, v.yz));
+
+  // They touch, and there is a spark.
+  float spark = smoothstep(.84, .98, P) * S * (.058 + .012 * sin(T * 2.3));
+  if (spark > 0.) {
+    if (star(p, spark * 1.35) > 0.) lum = 0.;
+    if (star(p, spark) > 0.) lum = 1.1;
   }
-  float side = 1. - max(n.z, 0.);
-  float fill = .16 * max(dot(n, normalize(vec3(.2, -.55, .8))), 0.) * (1. - L);
-  float want = (.05 + 1.08 * key + fill) * ink * crease * crease;
-  // On paper the edges are drawn in ink; on black they catch light from behind.
-  want = L > .5 ? min(want * 1.15 + .08, 1.1 * smoothstep(.16, .54, n.z)) : want + .95 * pow(side, 2.2) * crease;
-  return want / shared;
+  gl_FragColor = lum > bayer8(gl_FragCoord.xy) + .008 ? vec4(C, 1.) : vec4(0.);
 }
 `;

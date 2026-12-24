@@ -21,10 +21,13 @@
   .hero-star { width: .58em; }
 }
 
-/* --zoom and --top repeat ZOOM and TOP in reach.glsl.js, so the title falls in the bar of the window drawn there. */
-/* The empty top of the drawing slides under the name, so the bar of the window shows at the foot of the first screen. */
-.reach { --h: min(64vw, 104svh, 66rem); position: relative; height: var(--h); margin-top: calc(var(--h) * (var(--top) / var(--zoom) - 50) / 100 + clamp(.75rem, 2.8svh, 1.75rem)); overflow: clip; pointer-events: none; container-type: size; --zoom: 1.5; --top: 40; }
+/* The windows of reach.glsl.js, in hundredths of the height of the drawing, so that their titles fall in their bars.
+   --s repeats S there. The empty top of the drawing slides under the name: the bars show at the foot of the first screen.
+   The empty bottom goes under the next section. */
+.reach { --h: min(64vw, 104svh, 66rem); --s: 1; position: relative; height: var(--h); margin-top: calc(var(--h) * (31 * var(--s) - 50) / 100 + clamp(.75rem, 2.8svh, 1.75rem)); margin-bottom: calc(var(--h) * (25 * var(--s) - 50) / 100 + clamp(3rem, 9svh, 6rem)); overflow: clip; pointer-events: none; container-type: size; }
 /* Whole dots only: a fraction of one would beat against the mask that cuts them. */
 .reach .dots { width: round(up, 100%, var(--cell)); height: round(up, 100%, var(--cell)); }
-.reach-title { position: absolute; top: calc(50cqh - var(--top) * 1cqh / var(--zoom)); left: 50%; display: flex; width: calc(100cqh / var(--zoom)); height: calc((var(--top) - 34) * 1cqh / var(--zoom)); translate: -50% 0; align-items: center; justify-content: space-between; padding-inline: .75rem; font-size: .75rem; line-height: 1; color: var(--soft); }
-@media (max-width: 47.99rem) and (orientation: portrait) { .reach { --h: 98vw; --zoom: 1.6; --top: 44; } .reach-title { padding-inline: .5rem; font-size: .6875rem; } }
+.reach-title { position: absolute; top: calc(50cqh - var(--top) * var(--s) * 1cqh); left: calc(50% + var(--left) * var(--s) * 1cqh); display: flex; width: calc(50cqh * var(--s)); height: calc(5.8cqh * var(--s)); align-items: center; justify-content: space-between; padding-inline: .75rem; font-size: .75rem; line-height: 1; color: var(--soft); }
+.reach-milu { --top: 23; --left: -70; }
+.reach-you { --top: 31; --left: 20; }
+@media (max-width: 47.99rem) and (orientation: portrait) { .reach { --h: 98vw; --s: .68; } .reach-title { padding-inline: .375rem; font-size: .625rem; } }

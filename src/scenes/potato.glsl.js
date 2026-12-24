@@ -1,15 +1,17 @@
-// The potato in "bagpotato", carved in stone.
-// P carries two numbers: the whole part says how open the ring of cards is (0 to 200), the rest is the scroll.
+// The potato in "bagpotato". It stands on the bottom edge of its canvas and rolls: P is how far it has turned, in
+// radians, with its long side upright at 0.
 export default `
-#define OPEN (floor(P) / 200.)
-#define ZOOM (mix(1.72, 2.35, OPEN) * max(1., 1.12 * R.y / R.x))
+#define ZOOM 2.16
 #define STEP .8
-// It rolls around its long axis and rocks the rest of the way, so the outline always reads as a potato.
+#define OFF vec4(K, 1.)
+uniform vec3 K; // page colour, so what is behind the potato does not show between its dots
 vec3 turn(vec3 p) {
-  float s = fract(P);
-  p.xy = rot(.28 + .3 * sin(s * 17.) - OPEN * 1.1) * p.xy;
-  p.xz = rot(.45 * sin(T * .21 + s * 11.) + OPEN * .5) * p.xz;
-  p.yz = rot(T * .12 + s * 16.) * p.yz;
+  // Even at rest it rocks a little.
+  float a = P + 1.45 + .025 * sin(T * 1.3) + .05 * M.x;
+  // The centre is as high as the half of the oval that points down.
+  p.y -= -1.04 + length(vec2(.97 * sin(a), .6 * cos(a)));
+  p.xy = rot(a) * p.xy;
+  p.yz = rot(1.1 + .55 * P + .06 * sin(T * .4)) * p.yz;
   return p;
 }
 // Distance to the nearest eye, in eye sizes. An eye is a short slit, wider than it is tall.
@@ -30,8 +32,6 @@ float eyes(vec3 q) {
   return min(e, pit(q, vec3(-.24, -.30, -.40), .042));
 }
 float map(vec3 p) {
-  float far = length(p) - 1.05;
-  if (far > .25) return far;
   vec3 q = turn(p);
   // An oval with a slight bend, blunter at one end, with a few big soft dents.
   vec3 b = q; b.y -= .06 * q.x * q.x - .02;

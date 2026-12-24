@@ -4,8 +4,6 @@
 .work-wall i { position: absolute; top: calc(50% + (var(--r) - .5) * var(--t)); left: calc(50% + (var(--c) - .5) * var(--t)); width: var(--t); height: var(--t); background: var(--hatch); }
 .work-title { position: absolute; z-index: 30; top: calc(var(--nav-h) + 1rem); left: var(--edge); font: 850 clamp(3.5rem, min(8.5vw, 11.5svh), 7.5rem)/.85 var(--display); text-transform: uppercase; }
 
-/* The potato floats in the middle of the ring: half of the cards go behind it and half in front (Work.jsx sets their z-index). */
-.potato { position: absolute; z-index: 10; top: calc(var(--mid) - min(46svh, 26rem)); left: calc(50% - min(50vw, 42rem)); width: min(100vw, 84rem); height: min(92svh, 52rem); will-change: transform; pointer-events: none; }
 .drum { position: absolute; top: var(--mid); left: 50%; --w: min(60vw, 27rem, 41svh); }
 .drum li { position: absolute; width: var(--w); height: calc(var(--w) * 1.32); margin: calc(var(--w) * -.66) 0 0 calc(var(--w) * -.5); background: var(--bg); will-change: transform; }
 /* The back of a card, seen when the ring opens. */
@@ -53,7 +51,6 @@
 /* Reduced motion: the same cards in a strip that scrolls sideways. */
 .work-flat { height: auto; }
 .work-flat .work-stage { position: relative; height: auto; padding: calc(var(--nav-h) + 8rem) 0 3rem; }
-.work-flat .potato { top: calc(var(--nav-h) - 1rem); right: 0; left: auto; width: min(60vw, 26rem); height: 12rem; }
 .work-flat .drum { position: relative; z-index: 11; inset: auto; display: flex; gap: 1rem; overflow-x: auto; padding: 1rem var(--edge); scrollbar-color: var(--soft) var(--surface); --w: min(74vw, 20rem); }
 .work-flat .drum li { position: relative; height: auto; flex: none; margin: 0; }
 .work-flat .card { grid-template-rows: calc(var(--w) * 1.05) auto 1fr; }

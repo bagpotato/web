@@ -4,7 +4,6 @@ import { WORK } from '../data/work.js';
 import { projectHref } from '../hooks/useProjectRoute.js';
 import useScrollScene from '../hooks/useScrollScene.js';
 import useNarrow, { useReducedMotion } from '../hooks/useNarrow.js';
-import Dots from '../scenes/Dots.jsx';
 import Cover from './Cover.jsx';
 
 const COUNT = WORK.length;
@@ -47,11 +46,9 @@ const HALF = COUNT / 2;
 const BEND = (180 - HALF * SIDE) / (HALF * SIDE - 180 * HALF);
 const angleOf = (d, open) => mix((SIDE * (1 + BEND) * d) / (1 + BEND * Math.abs(d)), (d * 360) / COUNT, open);
 
-export default function Work({ light }) {
+export default function Work() {
   const box = useRef(null);
   const cards = useRef([]);
-  const potato = useRef(null);
-  const progress = useRef(0);
   const scene = useRef({ width: 0, vw: 0, position: 0, lean: 0, last: null });
   const [index, setIndex] = useState(0);
   const [near, setNear] = useState(false);
@@ -77,7 +74,7 @@ export default function Work({ light }) {
     s.lean = Math.abs(moved) > 0.5 ? 0 : clamp(moved * 34, -5, 5);
     s.position = position;
 
-    const rest = Math.min(w * 1.62, vw * 0.5 + w * 0.12) / Math.sin(SIDE * RAD);
+    const rest = Math.min(w * 1.3, vw * 0.5 + w * 0.12) / Math.sin(SIDE * RAD);
     const radius = mix(rest, w * 2.65, open);
     const back = radius + w * (0.55 * Math.abs(swing) + 1.5 * open + 1.2 * away) + open * (narrow ? w * 1.6 : Math.max(0, 900 - vh) * 1.3);
     const tip = -(30 * open + 7 * swing);
@@ -96,16 +93,10 @@ export default function Work({ light }) {
       el.style.transform = `perspective(${FOV}px) translate3d(0, ${y.toFixed(1)}px, ${(-back).toFixed(1)}px) rotateZ(${s.lean.toFixed(2)}deg) rotateX(${tip.toFixed(2)}deg) rotateY(${a.toFixed(2)}deg) translateZ(${radius.toFixed(1)}px)`;
       el.style.opacity = seen.toFixed(2);
       el.style.pointerEvents = seen < 0.5 ? 'none' : '';
-      // The potato sits at 10, in the middle of the ring.
       el.style.zIndex = 10 + Math.round(depth * 9) + (depth > 0 ? 1 : -1);
       el.toggleAttribute('data-back', facing < 0);
     });
 
-    // The potato swings the other way, so it always shows next to the front card; on a phone it rises above it.
-    const drift = Math.cos(position * Math.PI) * (1 - open);
-    potato.current.style.transform = `translate3d(${(narrow ? (1 - open) * w * 0.3 + drift * w * 0.12 : drift * w * 0.3).toFixed(1)}px, ${(y * 0.6 - (1 - open) * w * (narrow ? 0.66 : 0.12)).toFixed(1)}px, 0)`;
-    // Two numbers in one uniform: how open the ring is, and the scroll after the decimal point.
-    progress.current = Math.round(open * 200) + clamp(pinned * 0.8 + arrive * -0.1 + 0.1 + leave * 0.09);
     setIndex(Math.round(position));
   };
   useScrollScene(box, draw, { ease: 0.12 });
@@ -171,7 +162,6 @@ export default function Work({ light }) {
       <div className="work-stage">
         <div className="work-wall" aria-hidden="true">{CELLS.map(([c, r]) => <i key={`${c} ${r}`} style={{ '--c': c, '--r': r }} />)}</div>
         <h2 id="work-title" className="work-title">Work</h2>
-        <div ref={potato} className="potato"><Dots scene="potato" progress={progress} cell={narrow ? 2 : 3} light={light} /></div>
         <ul className="drum" onScroll={flat ? onStrip : undefined}>
           {WORK.map((p, i) => (
             <li key={p.slug} ref={(el) => { cards.current[i] = el; }}>

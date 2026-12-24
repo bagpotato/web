@@ -8,6 +8,7 @@ import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
 import Reach from './components/Reach.jsx';
 import About from './components/About.jsx';
+import Potato from './components/Potato.jsx';
 import Work from './components/Work.jsx';
 import Way from './components/Way.jsx';
 import Screens from './components/Screens.jsx';
@@ -33,7 +34,8 @@ export default function App() {
         <Hero light={light} />
         <Reach light={light} />
         <About light={light} />
-        <Work light={light} />
+        <Potato light={light} />
+        <Work />
         <Way />
         <Screens />
         <Questions />

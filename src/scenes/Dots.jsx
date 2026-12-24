@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useMotion } from '../hooks/useMotion.jsx';
 import { watchRendering } from '../hooks/watchRendering.js';
-import { SCENES, VERTEX } from './shaders.js';
+import { IMAGES, SCENES, VERTEX } from './shaders.js';
 
 const FRAME = 1000 / 30;
 
@@ -18,6 +18,23 @@ const compile = (gl, scene) => {
   return program;
 };
 
+const load = async (src) => {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+};
+
+// The pictures are data, not photos, so the browser must not correct their colours.
+const hang = (gl, program, name, image, unit) => {
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);
+  [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([key, value]) => gl.texParameteri(gl.TEXTURE_2D, key, value));
+  gl.uniform1i(gl.getUniformLocation(program, name), unit);
+};
+
 const setUp = (gl, program) => {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
     throw new Error([gl.getProgramInfoLog(program), ...gl.getAttachedShaders(program).map((shader) => gl.getShaderInfoLog(shader))].join('\n'));
@@ -27,7 +44,7 @@ const setUp = (gl, program) => {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  return Object.fromEntries(['R', 'T', 'P', 'M', 'C', 'L'].map((name) => [name, gl.getUniformLocation(program, name)]));
+  return Object.fromEntries(['R', 'T', 'P', 'M', 'C', 'L', 'K'].map((name) => [name, gl.getUniformLocation(program, name)]));
 };
 
 // Windows can need seconds to compile one of these, so they go one at a time, in page order: the first is ready
@@ -38,11 +55,16 @@ const prepare = (gl, scene) => {
   if (!prepared.has(gl)) {
     line = line.then(async () => {
       const program = compile(gl, scene);
+      const pictures = Object.entries(IMAGES[scene] ?? {});
+      const loading = Promise.all(pictures.map(([, src]) => load(src)));
+      loading.catch(() => {});
       const parallel = gl.getExtension('KHR_parallel_shader_compile');
       while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
         await new Promise((resolve) => { setTimeout(resolve, 30); });
       }
-      return setUp(gl, program);
+      const uniforms = setUp(gl, program);
+      (await loading).forEach((image, unit) => hang(gl, program, pictures[unit][0], image, unit));
+      return uniforms;
     }).catch((error) => {
       console.warn(`The "${scene}" drawing could not start.`, error);
       return null;
@@ -53,9 +75,11 @@ const prepare = (gl, scene) => {
 };
 
 // A sculpture made of dots. `progress` is a ref the parent moves with the scroll; `cell` is the dot size in px.
+// `solid` hides what is behind the drawing: a second canvas below holds its silhouette, a little larger, in the page colour.
 // Decorative: without WebGL the canvas simply stays empty.
-export default function Dots({ scene, progress, cell = 4, light, look = false, className = '' }) {
+export default function Dots({ scene, progress, cell = 4, light, look = false, solid = false }) {
   const ref = useRef(null);
+  const under = useRef(null);
   const { paused } = useMotion();
   const state = useRef({ time: 1.2, x: 0, y: 0 });
 
@@ -66,7 +90,10 @@ export default function Dots({ scene, progress, cell = 4, light, look = false, c
     let uniforms = null;
     const s = state.current;
     const pointer = { x: s.x, y: s.y };
-    const color = getComputedStyle(canvas).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255);
+    const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255);
+    const color = rgb(getComputedStyle(canvas).color);
+    const back = under.current?.getContext('2d');
+    const page = getComputedStyle(under.current ?? canvas).color;
     let raf = 0;
     let last = 0;
     let drawn = '';
@@ -76,6 +103,7 @@ export default function Dots({ scene, progress, cell = 4, light, look = false, c
       canvas.width = Math.max(1, Math.round(canvas.clientWidth / cell));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight / cell));
       gl.viewport(0, 0, canvas.width, canvas.height);
+      if (back) Object.assign(back.canvas, { width: canvas.width, height: canvas.height });
       drawn = '';
     };
     const loop = (now) => {
@@ -99,7 +127,17 @@ export default function Dots({ scene, progress, cell = 4, light, look = false, c
       gl.uniform2f(uniforms.M, s.x, s.y);
       gl.uniform3f(uniforms.C, ...color);
       gl.uniform1f(uniforms.L, light ? 1 : 0);
+      gl.uniform3f(uniforms.K, ...rgb(page));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (back) {
+        back.globalCompositeOperation = 'copy';
+        back.drawImage(canvas, 0, 0);
+        back.globalCompositeOperation = 'source-over';
+        [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, y]) => back.drawImage(canvas, x, y));
+        back.globalCompositeOperation = 'source-in';
+        back.fillStyle = page;
+        back.fillRect(0, 0, canvas.width, canvas.height);
+      }
       canvas.dataset.ready = '';
     };
     let gone = false;
@@ -152,5 +190,10 @@ export default function Dots({ scene, progress, cell = 4, light, look = false, c
     };
   }, [scene, cell, light, paused, look, progress]);
 
-  return <canvas ref={ref} className={`dots ${className}`} style={{ '--cell': `${cell}px` }} aria-hidden="true" />;
+  return (
+    <>
+      {solid && <canvas ref={under} className="dots-back" aria-hidden="true" />}
+      <canvas ref={ref} className="dots" style={{ '--cell': `${cell}px` }} aria-hidden="true" />
+    </>
+  );
 }
